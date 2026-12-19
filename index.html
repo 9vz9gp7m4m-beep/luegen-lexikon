@@ -116,13 +116,13 @@
     <section id="view-home" class="space-y-8">
       <div class="text-center max-w-3xl mx-auto space-y-3 pt-2">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wide uppercase">
-          60 Kuriose Begriffe &amp; Gesetze · Live Multiplayer
+          60 Kuriose Begriffe &amp; Gesetze · Tarn-Modus · Live Multiplayer
         </div>
         <h2 class="font-serif-book text-4xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-200 to-fuchsia-400 leading-tight">
           Erfinde die beste Lüge.
         </h2>
         <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Ein echtes obskures Wort, Gesetz oder Ereignis erscheint. Alle tippen geheim eine möglichst seriöse Fake-Erklärung ein – danach wird die Wahrheit untergemischt. Wer durchschaut den Bluff, und wer legt den ganzen Tisch rein?
+          Ein echtes obskures Wort, Gesetz oder Ereignis erscheint. Alle tippen geheim eine überzeugende Fake-Erklärung ein – danach wird die Wahrheit unauffällig untergemischt. Wer durchschaut den Bluff, und wer legt den ganzen Tisch rein?
         </p>
       </div>
 
@@ -172,7 +172,7 @@
             <div class="w-12 h-12 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center text-xl font-black text-fuchsia-300 mb-4">3</div>
             <h3 class="text-xl font-bold text-white mb-2">Solo-Modus gegen Bots</h3>
             <p class="text-slate-400 text-sm mb-6 leading-relaxed">
-              Teste das Spiel sofort alleine gegen kreative KI-Lügner, die zu jedem Begriff eigene plausibel klingende Fake-Antworten abgeben.
+              Teste das Spiel sofort alleine gegen kreative KI-Lügner, die zu jedem Begriff lockere Fake-Antworten abgeben.
             </p>
           </div>
           <button id="btn-solo-mode" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold shadow-lg shadow-fuchsia-500/20 transition active:scale-[0.98] disabled:opacity-50">
@@ -195,8 +195,8 @@
           <div class="text-xs text-slate-400">Pro getäuschtem Freund</div>
         </div>
         <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 text-center">
-          <div class="text-sky-400 font-extrabold text-lg">Bis 10 Spieler</div>
-          <div class="text-xs text-slate-400">Freunde &amp; KI-Bots</div>
+          <div class="text-sky-400 font-extrabold text-lg">Tarn-Modus</div>
+          <div class="text-xs text-slate-400">Stil &amp; kleine Tippfehler</div>
         </div>
       </div>
     </section>
@@ -293,9 +293,9 @@
               <span id="custom-p-count" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">0 eigene</span>
             </div>
             <div class="space-y-2.5">
-              <input id="cp-term" type="text" maxlength="90" placeholder="Begriff oder Thema (z. B. „Bärendreck" oder „Insider-Witz der Gruppe")"
+              <input id="cp-term" type="text" maxlength="90" placeholder="Begriff oder Thema (z. B. Bärendreck oder Insider der Gruppe)"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
-              <input id="cp-truth" type="text" maxlength="180" placeholder="Die echte Erklärung (z. B. Süddeutscher Begriff für Lakritz.)"
+              <input id="cp-truth" type="text" maxlength="180" placeholder="Die echte Erklärung (z. B. süddeutsches Wort für Lakritz)"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
             </div>
             <button id="btn-add-custom-p" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition">
@@ -354,7 +354,7 @@
               <label for="input-lie" class="block text-xs font-bold uppercase tracking-wider text-amber-300">
                 Deine überzeugende Fake-Erklärung
               </label>
-              <textarea id="input-lie" rows="3" maxlength="180" placeholder="Schreibe eine Erklärung, die so echt klingt, dass deine Freunde darauf reinfallen..."
+              <textarea id="input-lie" rows="3" maxlength="180" placeholder="Kurz und locker reicht – so wie man es wirklich sagen würde..."
                 class="w-full px-4 py-3 rounded-xl bg-[#05030a] border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none text-white text-sm sm:text-base placeholder-slate-500 resize-none"></textarea>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span id="lie-char-count" class="text-xs text-slate-400 font-mono-code">0 / 180 Zeichen</span>
@@ -471,8 +471,8 @@
         <button id="btn-close-rules" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">X</button>
       </div>
       <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
-        <p><strong class="text-amber-300">1. Die Lüge erfinden:</strong> In jeder Runde erscheint ein echtes, aber obskures Wort, ein verrücktes Gesetz oder ein kurioser Fakt. Alle Spieler tippen geheim eine möglichst seriöse, glaubwürdige Fake-Erklärung ein.</p>
-        <p><strong class="text-amber-300">2. Die Wahrheit suchen:</strong> Alle erfundenen Antworten werden zusammen mit der <em>echten Lösung</em> anonym gemischt und aufgedeckt. Jetzt stimmt jeder ab, welche Karte er für die Wahrheit hält (die eigene Lüge kann man nicht wählen).</p>
+        <p><strong class="text-amber-300">1. Die Lüge erfinden:</strong> In jeder Runde erscheint ein echtes, aber obskures Wort, ein verrücktes Gesetz oder ein kurioser Fakt. Alle Spieler tippen geheim eine überzeugende Fake-Erklärung ein.</p>
+        <p><strong class="text-amber-300">2. Die Wahrheit suchen:</strong> Alle erfundenen Antworten werden zusammen mit der <em>echten Lösung</em> anonym gemischt und aufgedeckt. Die Wahrheit passt sich sogar automatisch eurem Schreibstil an!</p>
         <p><strong class="text-amber-300">3. Punkte abräumen:</strong></p>
         <ul class="list-disc pl-5 space-y-1 text-slate-200">
           <li><strong class="text-emerald-300">+2 Punkte</strong>, wenn du die echte Wahrheit erkennst.</li>
@@ -488,7 +488,7 @@
 
   <script>
     // =========================================================================
-    // 1. BEGRIFFS-POOL (60 KURIOSE EINTRÄGE IN 4 KATEGORIEN + BOT-LÜGEN)
+    // 1. BEGRIFFS-POOL (60 KURIOSE EINTRÄGE – LOCKER & NATÜRLICH)
     // =========================================================================
     const CATEGORIES = [
       'Seltene Wörter',
@@ -497,7 +497,7 @@
       'Abgefahrene Berufe'
     ];
 
-        const DEFAULT_PROMPTS = [
+    const DEFAULT_PROMPTS = [
       // ===================== SELTENE WÖRTER (15) =====================
       { cat: 'Seltene Wörter', term: 'Bramarbas', sub: 'Was bedeutet dieses alte deutsche Wort?', truth: 'ein lauter Angeber und Großmaul', botLies: ['so ein schwerer Rammbock früher für Burgtore', 'ein mega tiefes Blasinstrument aus Österreich', 'ein mürrischer Wirt der Leute rauswirft'] },
       { cat: 'Seltene Wörter', term: 'Kalfaktor', sub: 'Was versteht man unter einem Kalfaktor?', truth: 'ein Häftling im Knast der Hausarbeiten macht und dafür kleine Vorteile kriegt', botLies: ['so ein Rechenmeister früher auf Handelsmessen', 'Werkzeug zum Abdichten von Holzschiffen', 'Beamter im 19. Jahrhundert für Schornsteine'] },
@@ -566,7 +566,6 @@
       { cat: 'Abgefahrene Berufe', term: 'Professionelle Trauergäste', sub: 'Was ist die Aufgabe von bezahlten Trauergästen?', truth: 'sie werden für Beerdigungen gebucht um dort laut zu weinen und zu trauern damit es gut besucht und würdevoll wirkt', botLies: ['sie gehen mit einsamen älteren Leuten auf den Friedhof und lesen Gedichte vor', 'sie planen die Sitzordnung bei Trauerfeiern damit zerstrittene Familien nicht nebeneinander sitzen', 'sie schreiben innerhalb weniger Stunden poetische Nachrufe für Lokalzeitungen'] },
       { cat: 'Abgefahrene Berufe', term: 'Glückskeks-Texter', sub: 'Wer steckt hinter den ganzen Sprüchen in Glückskeksen?', truth: 'bezahlte Autoren die sich für große Keksfabriken hunderte kurze positive Sprüche für die Zettel ausdenken', botLies: ['ein Übersetzungsbüro in San Francisco übersetzt nur 3000 Jahre alte chinesische Sprichwörter', 'die Fabriken drucken seit den 60ern immer dieselben 500 geschützten Sätze', 'jeder Mitarbeiter der Fabrik muss einmal im Monat zehn neue Sprüche abgeben'] }
     ];
-
 
     // =========================================================================
     // 2. KONFIGURATION & GLOBALER ZUSTAND (WSS / MQTT)
@@ -1135,7 +1134,7 @@
         cleanupNetwork();
         setHomeButtonsDisabled(false);
         setConnectionBadge('idle');
-        showToast(`Raum „${targetCode}" antwortet nicht. Prüfe Code & Host-Fenster.`, 'error');
+        showToast(`Raum „${targetCode}“ antwortet nicht. Prüfe Code & Host-Fenster.`, 'error');
       }, 10000);
 
       const myTopic = topicToClient(targetCode, myPlayerId);
@@ -1237,7 +1236,7 @@
 
       document.getElementById('lobby-room-code').textContent = 'SOLO-MODUS';
       document.getElementById('lobby-code-subtitle').textContent = 'Lokaler Testmodus gegen KI-Lügner';
-      document.getElementById('lobby-host-note').textContent = 'Die KI-Bots reichen zu jedem Begriff eigene glaubwürdige Lügen ein und stimmen ab.';
+      document.getElementById('lobby-host-note').textContent = 'Die KI-Bots reichen zu jedem Begriff lockere Fake-Antworten ein und stimmen ab.';
       document.getElementById('btn-copy-link').classList.add('hidden');
       setConnectionBadge('solo');
       startLocalTimerLoop();
@@ -1342,7 +1341,7 @@
     }
 
     // =========================================================================
-    // 6. HOST-AUTHORITATIVE SPIEL-ENGINE
+    // 6. HOST-AUTHORITATIVE SPIEL-ENGINE + TARN-MODUS
     // =========================================================================
     function addSystemChat(text) {
       if (!roomState) return;
@@ -1480,7 +1479,7 @@
         roundDeltas: {}
       };
 
-      addSystemChat(`Runde ${roomState.roundNumber}/${roomState.settings.totalRounds}: „${prompt.term}" (${prompt.cat})`);
+      addSystemChat(`Runde ${roomState.roundNumber}/${roomState.settings.totalRounds}: „${prompt.term}“ (${prompt.cat})`);
       broadcastState();
     }
 
@@ -1511,7 +1510,7 @@
       return false;
     }
 
-        function injectNaturalTypo(text) {
+    function injectNaturalTypo(text) {
       const words = text.split(' ');
       const candidates = [];
       words.forEach((w, idx) => {
@@ -1551,19 +1550,14 @@
         lowerStartRatio = lowerStart / humanLies.length;
       }
 
-      // Punkt am Ende nur so oft wie bei echten Spielern
       text = text.replace(/\.+$/, '');
       if (Math.random() < periodRatio) text += '.';
 
-      // Groß-/Kleinschreibung am Satzanfang anpassen
       text = Math.random() < lowerStartRatio
         ? text.charAt(0).toLowerCase() + text.slice(1)
         : text.charAt(0).toUpperCase() + text.slice(1);
 
-      // In ~45 % der Runden einen kleinen realistischen Flüchtigkeitsfehler einstreuen
       if (Math.random() < 0.45) text = injectNaturalTypo(text);
-
-      // Gelegentlich ein Komma weglassen
       if (text.includes(', ') && Math.random() < 0.5) text = text.replace(', ', ' ');
 
       return text;
@@ -1610,30 +1604,7 @@
       broadcastState();
     }
 
-
-      roomState.players.forEach(p => {
-        const lieText = g.lies[p.id];
-        if (lieText) {
-          opts.push({
-            id: 'opt_' + p.id,
-            text: lieText,
-            isTruth: false,
-            authorId: p.id,
-            authorName: p.name
-          });
-        }
-      });
-
-      g.options = shuffleArray(opts);
-      g.votes = {};
-      g.phase = 'vote';
-      g.deadlineTs = 0;
-
-      addSystemChat('Alle Lügen sind da! Findet jetzt die echte Wahrheit.');
-      broadcastState();
-    }
-
-      function handleSubmitVote(playerId, optionId) {
+    function handleSubmitVote(playerId, optionId) {
       if (!isAuthority() || !roomState || !roomState.game) return;
       const g = roomState.game;
       if (g.phase !== 'vote') return;
@@ -1642,7 +1613,7 @@
 
       const targetOpt = g.options.find(o => o.id === optionId);
       if (!targetOpt) return;
-      if (targetOpt.authorId === playerId) return; // Eigene Lüge darf nicht gewählt werden
+      if (targetOpt.authorId === playerId) return;
 
       g.votes[playerId] = optionId;
       if (!checkAllVotesSubmitted()) {
@@ -1703,10 +1674,10 @@
     // 7. KI-BOTS (PLAUSIBLE LÜGEN & ABSTIMMUNG)
     // =========================================================================
     const GENERIC_BOT_LIES = [
-      'Ein veralteter Fachbegriff aus dem 18. Jahrhundert, der heute fast nur noch in historischen Archiven vorkommt.',
-      'Eine regionale Sonderregelung, die ursprünglich eingeführt wurde, um Streitigkeiten unter Kaufleuten zu schlichten.',
-      'Ein kurioses Experiment aus dem vorigen Jahrhundert, das erst Jahrzehnte später wiederentdeckt wurde.',
-      'Eine seltene handwerkliche Tradition, die nur noch in wenigen Werkstätten Europas gepflegt wird.'
+      'alter Begriff aus dem 18. Jahrhundert der heute kaum noch benutzt wird',
+      'regionale Sonderregel von früher für Streit unter Händlern',
+      'komisches Experiment aus dem letzten Jahrhundert',
+      'seltene Handwerkstradition die es fast gar nicht mehr gibt'
     ];
 
     function scheduleBotActions() {
@@ -1727,7 +1698,7 @@
             const fallback = GENERIC_BOT_LIES.filter(t => !usedLies.has(t));
             chosenLie = fallback.length > 0
               ? fallback[Math.floor(Math.random() * fallback.length)]
-              : `Ein wenig bekannter Sonderbegriff rund um „${g.prompt.term}".`;
+              : `alter Sonderbegriff rund um ${g.prompt.term}`;
           }
           handleSubmitLie(bot.id, chosenLie);
         }, 900 + Math.random() * 1100);
@@ -1737,7 +1708,6 @@
         botTimer = setTimeout(() => {
           const validOpts = g.options.filter(o => o.authorId !== bot.id);
           if (validOpts.length === 0) return;
-          // 42 % Chance die Wahrheit zu tippen, sonst eine zufällige andere Lüge
           const truthOpt = validOpts.find(o => o.isTruth);
           const otherOpts = validOpts.filter(o => !o.isTruth);
           let pick = validOpts[Math.floor(Math.random() * validOpts.length)];
@@ -1850,7 +1820,6 @@
     }
 
     function getDisplayGameState() {
-      // Für Host/Solo lokal dieselbe sichere Darstellung erzeugen wie für Clients
       if (isAuthority()) {
         return sanitizeStateForPlayer(roomState, myPlayerId).game;
       }
@@ -1886,7 +1855,6 @@
         timerPill.classList.remove('flex');
       }
 
-      // Prompt Header
       const promptHeader = document.getElementById('stage-prompt-header');
       promptHeader.classList.toggle('hidden', g.phase === 'finished');
       if (g.prompt) {
@@ -1894,7 +1862,6 @@
         document.getElementById('game-prompt-sub').textContent = g.prompt.sub || '';
       }
 
-      // Panels umschalten
       ['phase-write-panel', 'phase-vote-panel', 'phase-reveal-panel', 'phase-finished-panel'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
@@ -1909,19 +1876,17 @@
         lastRenderedRoundKey = roundKey;
       }
 
-      // PHASE 1: WRITE
       if (g.phase === 'write') {
         document.getElementById('phase-write-panel').classList.remove('hidden');
         const alreadySubmitted = Boolean(g.myLie);
         document.getElementById('write-form-wrap').classList.toggle('hidden', alreadySubmitted);
         document.getElementById('write-submitted-box').classList.toggle('hidden', !alreadySubmitted);
         if (alreadySubmitted) {
-          document.getElementById('my-submitted-lie-preview').textContent = `„${g.myLie}"`;
+          document.getElementById('my-submitted-lie-preview').textContent = `„${g.myLie}“`;
         }
         document.getElementById('write-host-skip-wrap').classList.toggle('hidden', !host);
       }
 
-      // PHASE 2: VOTE
       if (g.phase === 'vote') {
         document.getElementById('phase-vote-panel').classList.remove('hidden');
         const hasVoted = Boolean(g.myVote);
@@ -1966,7 +1931,6 @@
         document.getElementById('vote-host-skip-wrap').classList.toggle('hidden', !host);
       }
 
-      // PHASE 3: REVEAL
       if (g.phase === 'reveal') {
         document.getElementById('phase-reveal-panel').classList.remove('hidden');
         document.getElementById('reveal-round-num').textContent = String(roomState.roundNumber);
@@ -2035,7 +1999,6 @@
         document.getElementById('btn-next-round').textContent = isLastRound ? 'Endergebnis anzeigen' : 'Nächste Runde starten';
       }
 
-      // PHASE 4: FINISHED
       if (g.phase === 'finished') {
         document.getElementById('phase-finished-panel').classList.remove('hidden');
         const ranked = [...roomState.players].sort((a, b) => b.score - a.score);
@@ -2080,7 +2043,6 @@
         document.getElementById('final-guest-wait').classList.toggle('hidden', host);
       }
 
-      // Players Status Strip
       const strip = document.getElementById('game-players-strip');
       strip.innerHTML = roomState.players.map(p => {
         let statusBadge = '';
@@ -2176,7 +2138,6 @@
       copyTextToClipboard(url, 'Einladungslink');
     });
 
-    // Lobby Controls
     document.getElementById('btn-add-bot').addEventListener('click', () => {
       if (!isAuthority() || !roomState) return;
       if (addBotToState()) broadcastState();
@@ -2223,7 +2184,6 @@
       showToast('Eigener Begriff hinzugefügt!', 'success');
     });
 
-    // Game Controls
     const lieInput = document.getElementById('input-lie');
     lieInput.addEventListener('input', () => {
       document.getElementById('lie-char-count').textContent = `${lieInput.value.length} / 180 Zeichen`;
@@ -2252,7 +2212,6 @@
     document.getElementById('btn-back-lobby-mid').addEventListener('click', returnToLobby);
     document.getElementById('btn-back-lobby-end').addEventListener('click', returnToLobby);
 
-    // Chat
     document.getElementById('btn-toggle-chat').addEventListener('click', () => {
       if (isChatOpen) closeChat(); else openChat();
     });
@@ -2266,7 +2225,6 @@
       }
     });
 
-    // Rules Modal
     const rulesModal = document.getElementById('rules-modal');
     document.getElementById('btn-open-rules').addEventListener('click', () => rulesModal.classList.remove('hidden'));
     document.getElementById('btn-close-rules').addEventListener('click', () => rulesModal.classList.add('hidden'));
@@ -2275,7 +2233,6 @@
       if (e.target === rulesModal) rulesModal.classList.add('hidden');
     });
 
-    // Startup Check & URL ?code= Prefill
     window.addEventListener('load', () => {
       try {
         const params = new URLSearchParams(window.location.search);
