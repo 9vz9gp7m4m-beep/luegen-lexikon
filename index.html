@@ -497,675 +497,76 @@
       'Abgefahrene Berufe'
     ];
 
-    const DEFAULT_PROMPTS = [
+        const DEFAULT_PROMPTS = [
       // ===================== SELTENE WÖRTER (15) =====================
-      {
-        cat: 'Seltene Wörter',
-        term: 'Bramarbas',
-        sub: 'Was bedeutet dieses alte deutsche Wort?',
-        truth: 'Ein lautstarker Aufschneider und prahlerischer Großsprecher.',
-        botLies: [
-          'Ein schweres hölzernes Rammgerät, das im Mittelalter zum Aufbrechen von Burgtoren diente.',
-          'Ein besonders tief gestimmtes Blechblasinstrument aus der österreichischen Militärmusik.',
-          'Ein alter Begriff für einen mürrischen Wirt, der Gäste nach Mitternacht vor die Tür setzt.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Kalfaktor',
-        sub: 'Was versteht man unter einem Kalfaktor?',
-        truth: 'Ein Gefängnisinsasse, der gegen kleine Vergünstigungen Haus- und Hilfsarbeiten übernimmt.',
-        botLies: [
-          'Ein historischer Rechenmeister, der auf Handelsmessen die Wechselkurse berechnete.',
-          'Ein spezielles Werkzeug zum Abdichten von Holzplanken an historischen Segelschiffen.',
-          'Ein Beamter im 19. Jahrhundert, der die Schornsteine öffentlicher Gebäude kontrollierte.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Flibustier',
-        sub: 'Wer oder was war ein Flibustier?',
-        truth: 'Ein historischer Seeräuber und Freibeuter in der Karibik des 17. Jahrhunderts.',
-        botLies: [
-          'Ein französischer Straßenkünstler, der im 18. Jahrhundert mit brennenden Fackeln jonglierte.',
-          'Ein extrem seltener Schmetterling, der nur in den Hochmooren der Alpen vorkommt.',
-          'Ein Abgeordneter, der durch stundenlange Reden eine Abstimmung im Parlament blockiert.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Quisquilien',
-        sub: 'Wofür steht der Begriff „Quisquilien"?',
-        truth: 'Völlig belanglose Kleinigkeiten, Nebensächlichkeiten oder wertloser Krimskrams.',
-        botLies: [
-          'Feine spiralförmige Metallspäne, die beim Drechseln von Uhrenzahnrädern entstehen.',
-          'Seltene Wasserpflanzen, die vor allem in tropischen Bergseen gedeihen.',
-          'Geheime Randnotizen, die Mönche im Mittelalter in den Ecken von Handschriften versteckten.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Rabulistik',
-        sub: 'Was bezeichnet man als Rabulistik?',
-        truth: 'Die Kunst der spitzfindigen Wortverdreherei, um eine unhaltbare Behauptung zu verteidigen.',
-        botLies: [
-          'Die historische Technik, wertvolle Bücher mit echtem Blattgold einzubinden.',
-          'Eine frühe Form der Kriminalistik, bei der Täter anhand ihrer Handschrift ermittelt wurden.',
-          'Die Lehre von der künstlichen Zucht besonders robuster Obstbäume in kalten Regionen.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Pfeffersack',
-        sub: 'Was war im Mittelalter ein „Pfeffersack"?',
-        truth: 'Ein spöttischer Spitzname für steinreiche Kaufleute und Patrizier.',
-        botLies: [
-          'Ein kleines Duftsäckchen, das Ärzte gegen die Pest unter ihrer Maske trugen.',
-          'Ein alter Zollbeamter, der an Stadttoren die Gewürzlieferungen abwiegen musste.',
-          'Ein derbes Strafgewicht, das Marktdiebe am Pranger um den Hals tragen mussten.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Muckefuck',
-        sub: 'Was genau ist „Muckefuck"?',
-        truth: 'Ein umgangssprachlicher Name für koffeinfreien Ersatzkaffee aus geröstetem Getreide oder Zichorien.',
-        botLies: [
-          'Ein klebriger Baumharz-Klebstoff, den Schuster früher für schwere Lederstiefel nutzten.',
-          'Ein altes norddeutsches Kartenspiel, bei dem man möglichst viele Stiche verlieren muss.',
-          'Ein zäher Morast auf Feldwegen nach wochenlangem Herbstregen.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Makulatur',
-        sub: 'Was bedeutet „Makulatur" ursprünglich?',
-        truth: 'Fehldrucke oder unbrauchbar gewordenes Altpapier aus der Druckerei.',
-        botLies: [
-          'Eine feine Verzierung aus kleinen Farbklecksen auf handgefertigtem Porzellan.',
-          'Die offizielle Schätzung des Wertes eines alten Gemäldes durch einen Kunstexperten.',
-          'Ein schützender Wachsüberzug, mit dem Landkarten früher wasserfest gemacht wurden.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Brimborium',
-        sub: 'Wann spricht man von einem „Brimborium"?',
-        truth: 'Bei übertriebenem, umständlichem Getue und unnötigem Aufwand um eine banale Sache.',
-        botLies: [
-          'Bei einem festlichen Umzug mit Blaskapelle zu Beginn einer neuen Weinlese.',
-          'Bei einem besonders verschnörkelten Kronleuchter aus böhmischem Kristallglas.',
-          'Bei einer seltenen chemischen Reaktion, die beim Mischen von Schwefel und Kupfer entsteht.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Kalamität',
-        sub: 'Was meint das gehobene Wort „Kalamität"?',
-        truth: 'Eine äußerst unangenehme, verfahrene Notlage oder ein plötzliches Missgeschick.',
-        botLies: [
-          'Eine besondere Ruhe und Gelassenheit, die man in gefährlichen Situationen bewahrt.',
-          'Ein feines Messgerät aus der Seefahrt zur Bestimmung der Windstärke.',
-          'Eine festliche Zeremonie bei der Ernennung neuer Universitätsprofessoren.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Trottoir',
-        sub: 'Was bezeichnete man früher als „Trottoir"?',
-        truth: 'Den Bürgersteig bzw. Gehweg neben einer Straße.',
-        botLies: [
-          'Eine überdachte Trainingsbahn, auf der Trabrennpferde im Winter bewegt wurden.',
-          'Ein kleines schmiedeeisernes Geländer vor französischen Balkontüren.',
-          'Die schmale Holzbrücke, über die Passagiere früher auf Dampfschiffe gelangten.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Pumpernickel (ursprünglich)',
-        sub: 'Was bedeutete das Wort „Pumpernickel" ursprünglich, bevor es zum Brot wurde?',
-        truth: 'Ein derbes Schimpfwort für einen groben, ungehobelten und oft pupsenden Menschen.',
-        botLies: [
-          'Ein kleiner Messinghammer, mit dem Bäcker prüften, ob ein Laib Brot durchgebacken war.',
-          'Der Name eines westfälischen Klosters, in dem das erste dunkle Roggenbrot gebacken wurde.',
-          'Ein schwerer Eisenriegel, mit dem man früher den Backofen luftdicht verschloss.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Schwadronieren',
-        sub: 'Was tut jemand, der „schwadroniert"?',
-        truth: 'Er redet wichtigtuend, endlos und ohne echte Substanz drauflos.',
-        botLies: [
-          'Er reitet mit einer Kavallerie-Einheit in enger Formation über freies Gelände.',
-          'Er streicht beim Fechten kunstvoll mit der Klinge durch die Luft, um den Gegner abzulenken.',
-          'Er sammelt auf Flohmärkten gezielt alte Uniformknöpfe und Orden.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Kinkerlitzchen',
-        sub: 'Was sind „Kinkerlitzchen"?',
-        truth: 'Wertloser Tand, unnötiger Zierrat oder lächerliche Ausflüchte.',
-        botLies: [
-          'Kleine knusprige Gebäckstückchen, die traditionell zu Silvester verschenkt wurden.',
-          'Winzige Glöckchen, die früher an den Spitzen von Narrenkappen angenäht waren.',
-          'Bunte Glassplitter, die in alten Kaleidoskopen für die Muster sorgen.'
-        ]
-      },
-      {
-        cat: 'Seltene Wörter',
-        term: 'Pappenheimer (Herkunft)',
-        sub: 'Woher stammt die Redewendung „Ich kenne meine Pappenheimer"?',
-        truth: 'Von den schwer gepanzerten Kürassieren eines berühmten Feldherrn im Dreißigjährigen Krieg.',
-        botLies: [
-          'Von einer berüchtigten Familie von Kartenspielern aus Süddeutschland im 18. Jahrhundert.',
-          'Von Buchbindern, die statt echtem Leder heimlich günstige Pappe für Bucheinbände nutzten.',
-          'Von den Bewohnern eines kleinen Dorfes, das für seine streitlustigen Nachbarn bekannt war.'
-        ]
-      },
+      { cat: 'Seltene Wörter', term: 'Bramarbas', sub: 'Was bedeutet dieses alte deutsche Wort?', truth: 'ein lauter Angeber und Großmaul', botLies: ['so ein schwerer Rammbock früher für Burgtore', 'ein mega tiefes Blasinstrument aus Österreich', 'ein mürrischer Wirt der Leute rauswirft'] },
+      { cat: 'Seltene Wörter', term: 'Kalfaktor', sub: 'Was versteht man unter einem Kalfaktor?', truth: 'ein Häftling im Knast der Hausarbeiten macht und dafür kleine Vorteile kriegt', botLies: ['so ein Rechenmeister früher auf Handelsmessen', 'Werkzeug zum Abdichten von Holzschiffen', 'Beamter im 19. Jahrhundert für Schornsteine'] },
+      { cat: 'Seltene Wörter', term: 'Flibustier', sub: 'Wer oder was war ein Flibustier?', truth: 'ein Pirat bzw. Seeräuber früher in der Karibik', botLies: ['Straßenkünstler aus Frankreich der mit Fackeln jongliert hat', 'sehr seltener Schmetterling aus den Alpen', 'Politiker der durch endloses Reden Abstimmungen blockiert'] },
+      { cat: 'Seltene Wörter', term: 'Quisquilien', sub: 'Wofür steht der Begriff Quisquilien?', truth: 'unwichtige Kleinigkeiten oder sinnloser Kleinkram', botLies: ['kleine Metallspäne beim Bauen von Uhren', 'seltene Wasserpflanzen aus Bergseen', 'geheime Randnotizen von Mönchen in alten Büchern'] },
+      { cat: 'Seltene Wörter', term: 'Rabulistik', sub: 'Was bezeichnet man als Rabulistik?', truth: 'wenn jemand absichtlich Worte verdreht um bei einer Diskussion recht zu behalten', botLies: ['alte Technik um Bücher mit Blattgold zu verzieren', 'frühe Kriminalistik über Handschriften', 'Zucht von extra robusten Obstbäumen'] },
+      { cat: 'Seltene Wörter', term: 'Pfeffersack', sub: 'Was war im Mittelalter ein Pfeffersack?', truth: 'Spottname für superreiche Kaufleute', botLies: ['Duftsäckchen unter der Pestmaske früher', 'Zollbeamter am Stadttor für Gewürze', 'schweres Gewicht das Diebe um den Hals tragen mussten'] },
+      { cat: 'Seltene Wörter', term: 'Muckefuck', sub: 'Was genau ist Muckefuck?', truth: 'billiger Ersatzkaffee aus Getreide ohne Koffein', botLies: ['klebriger Harzkleber den Schuster benutzt haben', 'altes Kartenspiel aus Norddeutschland', 'richtig zäher Matsch auf Feldwegen nach Regen'] },
+      { cat: 'Seltene Wörter', term: 'Makulatur', sub: 'Was bedeutet Makulatur ursprünglich?', truth: 'Fehldrucke und unbrauchbares Altpapier aus der Druckerei', botLies: ['kleine bunte Farbkleckse als Muster auf Porzellan', 'Wertschätzung von alten Gemälden durch Experten', 'Wachsschicht damit alte Landkarten nicht nass werden'] },
+      { cat: 'Seltene Wörter', term: 'Brimborium', sub: 'Wann spricht man von einem Brimborium?', truth: 'unnötig viel Theater und Aufwand um eine kleine Sache', botLies: ['großer Umzug mit Blaskapelle zur Weinlese', 'riesiger verschnörkelter Kronleuchter aus Kristall', 'komische chemische Reaktion aus Schwefel und Kupfer'] },
+      { cat: 'Seltene Wörter', term: 'Kalamität', sub: 'Was meint das Wort Kalamität?', truth: 'eine richtig blöde Notlage oder ein Missgeschick', botLies: ['wenn man in Gefahr komplett ruhig bleibt', 'altes Messgerät auf Schiffen für die Windstärke', 'große Feier wenn jemand Professor wird'] },
+      { cat: 'Seltene Wörter', term: 'Trottoir', sub: 'Was bezeichnete man früher als Trottoir?', truth: 'einfach den Bürgersteig neben der Straße', botLies: ['überdachte Trainingsbahn für Pferde im Winter', 'kleines Metallgeländer vor französischen Balkonen', 'schmale Holzbrücke zum Einsteigen auf Dampfschiffe'] },
+      { cat: 'Seltene Wörter', term: 'Pumpernickel (ursprünglich)', sub: 'Was bedeutete Pumpernickel früher, bevor es das Brot gab?', truth: 'Schimpfwort für einen groben Typen der oft pupst', botLies: ['kleiner Hammer mit dem Bäcker das Brot abgeklopft haben', 'Name von einem Kloster in Westfalen', 'schwerer Eisenriegel für alte Backöfen'] },
+      { cat: 'Seltene Wörter', term: 'Schwadronieren', sub: 'Was tut jemand, der schwadroniert?', truth: 'endlos wichtig rumlabern ohne dass viel dahintersteckt', botLies: ['mit Reitersoldaten in Formation übers Feld reiten', 'beim Fechten mit der Klinge rumfuchteln zum Ablenken', 'auf Flohmärkten gezielt alte Uniformknöpfe sammeln'] },
+      { cat: 'Seltene Wörter', term: 'Kinkerlitzchen', sub: 'Was sind Kinkerlitzchen?', truth: 'wertloser Krimskrams oder lächerliche Ausreden', botLies: ['kleine knusprige Kekse die man früher zu Silvester verschenkt hat', 'winzige Glöckchen an Narrenkappen', 'bunte Glassplitter in alten Kaleidoskopen'] },
+      { cat: 'Seltene Wörter', term: 'Pappenheimer (Herkunft)', sub: 'Woher kommt der Spruch „Ich kenne meine Pappenheimer“?', truth: 'von schwer gepanzerten Soldaten eines Feldherrn im Dreißigjährigen Krieg', botLies: ['von einer Familie bekannter Falschspieler aus Süddeutschland', 'von Buchbindern die heimlich billige Pappe statt Leder genommen haben', 'von einem Dorf das früher ständig Streit mit den Nachbarn hatte'] },
 
       // ===================== VERRÜCKTE GESETZE (15) =====================
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Das Schweizer Meerschweinchen-Gesetz',
-        sub: 'Was schreibt das Tierschutzgesetz in der Schweiz für Meerschweinchen vor?',
-        truth: 'Es ist gesetzlich verboten, nur ein einzelnes Meerschweinchen zu halten, da sie extrem soziale Tiere sind.',
-        botLies: [
-          'Meerschweinchen dürfen in Mietwohnungen nicht nach 22 Uhr in der Nähe offener Fenster stehen.',
-          'Wer mehr als vier Meerschweinchen hält, muss beim Kanton eine kleine Kleintiersteuer anmelden.',
-          'Jeder Käfig muss gesetzlich mindestens einmal pro Woche mit frischem Bergheu ausgelegt werden.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Großbritannien: „Salmon Act 1986"',
-        sub: 'Welche merkwürdige Formulierung steht in diesem echten britischen Gesetz?',
-        truth: 'Es ist offiziell strafbar, einen Lachs unter „verdächtigen Umständen" zu handhaben oder mit sich zu führen.',
-        botLies: [
-          'Jeder in der Themse gefangene Lachs über fünf Kilogramm muss zuerst dem Königshaus angeboten werden.',
-          'Es ist verboten, frischen Lachs nach Sonnenuntergang auf öffentlichen Marktplätzen laut anzupreisen.',
-          'Angler müssen beim Lachsfang eine rote Armbinde tragen, damit Flusswächter sie aus der Ferne erkennen.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Japan: Das „Metabo-Gesetz" (2008)',
-        sub: 'Wozu verpflichtet das sogenannte Metabo-Gesetz in Japan?',
-        truth: 'Arbeitgeber und Kommunen müssen jährlich den Taillenumfang von Menschen zwischen 40 und 74 Jahren messen.',
-        botLies: [
-          'Große Restaurants müssen bei jedem Gericht neben dem Preis auch die genaue Laufstrecke zum Abtrainieren drucken.',
-          'Büroangestellte haben ein gesetzliches Recht auf eine 15-minütige gemeinsame Gymnastikpause pro Arbeitstag.',
-          'Getränkeautomaten in der Nähe von Schulen dürfen nach 18 Uhr keine zuckerhaltigen Limonaden mehr ausgeben.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Frankreich: Verordnung von Châteauneuf-du-Pape (1954)',
-        sub: 'Was verbot der Bürgermeister dieses berühmten Weinorts per offiziellem Erlass?',
-        truth: 'Fliegenden Untertassen (UFOs) ist es strengstens untersagt, auf dem Gemeindegebiet zu landen oder es zu überfliegen.',
-        botLies: [
-          'Es ist verboten, während der Weinlese im Ortskern laute Rockmusik aus offenen Fenstern zu spielen.',
-          'Fremde Hunde dürfen die Weinberge nur betreten, wenn sie einen offiziellen Maulkorb aus Kork tragen.',
-          'Touristen dürfen keine leeren Weinflaschen aus dem Ort mitnehmen, ohne vorher das Etikett zu entwerten.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Deutschland: § 962 BGB (Bienen-Paragraph)',
-        sub: 'Welches außergewöhnliche Recht räumt dieser echte Paragraph im Bürgerlichen Gesetzbuch ein?',
-        truth: 'Ein Imker darf fremde Grundstücke betreten und sogar unbesetzte fremde Bienenstöcke öffnen, um seinen entflohenen Schwarm einzufangen.',
-        botLies: [
-          'Wer einen Bienenstock auf dem Balkon hält, muss den direkten Nachbarn jährlich mindestens ein Glas Honig abgeben.',
-          'Ein Grundstückseigentümer darf fremde Bienen auf seinen Blumen behalten, wenn der Imker sie nicht innerhalb von drei Stunden meldet.',
-          'Während der Apfelblüte dürfen Rasenmäher in der Nähe von Bienenstöcken erst ab 11 Uhr vormittags laufen.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Singapur: Das Kaugummi-Gesetz (seit 1992)',
-        sub: 'Wie streng regelt Singapur den Umgang mit Kaugummi?',
-        truth: 'Der Verkauf und die Einfuhr von Kaugummi sind streng verboten, außer für medizinische Zwecke auf Rezept.',
-        botLies: [
-          'Kaugummi darf im Supermarkt erst ab 21 Jahren und nur gegen Vorlage des Personalausweises gekauft werden.',
-          'Jede verkaufte Packung Kaugummi muss gesetzlich ein spezielles biologisch abbaubares Entsorgungspapier enthalten.',
-          'Das Kauen von Kaugummi ist nur in privaten Wohnungen erlaubt, nicht aber in U-Bahnen oder Einkaufszentren.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Griechenland: Das Akropolis-Verbot (2009)',
-        sub: 'Was ist auf der Akropolis und mehreren antiken Stätten in Griechenland offiziell verboten?',
-        truth: 'Das Tragen von spitzen High Heels, weil der hohe punktuelle Druck den jahrtausendealten Marmor beschädigt.',
-        botLies: [
-          'Das laute Pfeifen oder Singen in der Nähe der Tempelruinen, weil Vibrationen lockere Steine gefährden.',
-          'Das Mitführen von weißer Sonnencreme in Sprühflaschen, da der Sprühnebel die Säulen verfärbt.',
-          'Das Fotografieren mit Blitzlicht nach 17 Uhr, um die dort nistenden geschützten Eulen nicht zu stören.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Italien (Eraclea): Die Strand-Verordnung',
-        sub: 'Was wurde Urlaubern an den Stränden dieser norditalienischen Küstenstadt verboten?',
-        truth: 'Das Bauen von Sandburgen und Graben tiefer Löcher, da sie angeblich Rettungswege am Strand versperren.',
-        botLies: [
-          'Das Ausbreiten von Handtüchern, die breiter als 1,20 Meter sind, um Platz für alle Gäste zu sichern.',
-          'Das Tragen von lauten hölzernen Strand-Clogs auf der Promenade während der Mittagsruhe.',
-          'Das Vergraben von gekühlten Getränkedosen im feuchten Sand in der Nähe der Wasserlinie.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Thailand: Das Geldschein-Gesetz',
-        sub: 'Welche alltägliche Geste gilt in Thailand als schwere Straftat?',
-        truth: 'Absichtlich auf eine thailändische Banknote oder Münze zu treten, da darauf der König abgebildet ist.',
-        botLies: [
-          'Einen Geldschein beim Bezahlen zerknüllt oder mit der linken Hand über die Ladentheke zu schieben.',
-          'Mehr als fünf einzelne Münzen in der Hosentasche eines Tempels klimpern zu lassen.',
-          'Geldscheine als Lesezeichen in Büchern zu verwenden oder mit einer Büroklammer zusammenzuheften.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'USA (Gainesville, Georgia): Das Hähnchen-Gesetz',
-        sub: 'Was verbietet eine berühmte (scherzhafte) Stadtverordnung in der „Geflügel-Hauptstadt" der Welt?',
-        truth: 'Brathähnchen innerhalb der Stadtgrenzen mit Messer und Gabel statt mit den Fingern zu essen.',
-        botLies: [
-          'Ein Huhn nach Einbruch der Dunkelheit ohne beleuchtetes Halsband über eine Hauptstraße zu führen.',
-          'In Restaurants vegetarische Ersatzprodukte mit dem Wort „Chicken" auf der Speisekarte zu bewerben.',
-          'Mehr als drei Hähne pro Wohnblock zu halten, sofern sie nicht vor 7 Uhr im Stall bleiben.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Schweden: Die Tanzgenehmigung (bis 2023)',
-        sub: 'Wofür brauchten schwedische Bars und Restaurants fast 70 Jahre lang eine behördliche Lizenz?',
-        truth: 'Sobald Gäste in einem Lokal spontan zur Musik tanzten, war ohne teure Tanzgenehmigung ein Bußgeld fällig.',
-        botLies: [
-          'Wenn ein DJ nach Mitternacht mehr als drei englischsprachige Popsongs direkt hintereinander spielen wollte.',
-          'Für jede Tanzfläche, die weniger als zwei Meter Abstand zur Theke oder zu den Tischen hatte.',
-          'Wenn Gäste bei Hochzeiten nach 23 Uhr traditionelle Volkstänze auf Holzböden aufführen wollten.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Deutschland: § 307 StGB',
-        sub: 'Welches extrem drastische Delikt steht tatsächlich ausdrücklich im deutschen Strafgesetzbuch?',
-        truth: 'Das Herbeiführen einer Explosion durch Kernenergie (bestraft mit mindestens fünf Jahren Freiheitsstrafe).',
-        botLies: [
-          'Das unbefugte Errichten einer privaten Mautstelle auf öffentlichen Feld- und Waldwegen.',
-          'Das absichtliche Verändern der offiziellen Zeitzone an öffentlichen Kirchturmuhren.',
-          'Das Führen eines Heißluftballons im deutschen Luftraum ohne einen mitgeführten Kompass.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Samoa: Der große Verkehrstag 2009',
-        sub: 'Welches radikale Verkehrsgesetz setzte der Inselstaat Samoa buchstäblich über Nacht um?',
-        truth: 'Um Gebrauchtwagen aus Australien und Neuseeland leichter nutzen zu können, wechselte das gesamte Land von Rechts- auf Linksverkehr.',
-        botLies: [
-          'An jedem ersten Sonntag im Monat wurden alle Autos verboten und die Hauptstraßen nur für Fahrräder freigegeben.',
-          'Jedes neu zugelassene Auto durfte nur noch in hellen Farben lackiert sein, um in der Tropenhitze Klimaanlagen zu sparen.',
-          'Das Hupen im Straßenverkehr wurde komplett verboten und durch gesetzlich vorgeschriebene Handzeichen ersetzt.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Dänemark: Das strenge Namensgesetz',
-        sub: 'Welche Regel gilt in Dänemark bei der Wahl eines Vornamens für Neugeborene?',
-        truth: 'Eltern müssen den Namen aus einer staatlich genehmigten Liste wählen oder extra eine Sondererlaubnis beantragen.',
-        botLies: [
-          'Jedes Kind muss mindestens einen skandinavischen Zweitnamen tragen, falls der Rufname aus dem Ausland stammt.',
-          'Zwei Geschwister dürfen gesetzlich nicht mit demselben Anfangsbuchstaben benannt werden.',
-          'Der Vorname eines Kindes muss spätestens sieben Tage nach der Geburt im Standesamt eingetragen werden.'
-        ]
-      },
-      {
-        cat: 'Verrückte Gesetze',
-        term: 'Deutschland: Liegenbleiben auf der Autobahn',
-        sub: 'Warum kann ein komplett leerer Tank auf der deutschen Autobahn ein Bußgeld kosten?',
-        truth: 'Weil Benzinmangel als vermeidbar gilt und das Liegenbleiben rechtlich als verbotenes Halten auf der Autobahn gewertet wird.',
-        botLies: [
-          'Weil der Abschleppdienst bei leerem Tank automatisch die doppelte Umweltgebühr an die Polizei melden muss.',
-          'Weil man gesetzlich verpflichtet ist, auf der Autobahn jederzeit einen gefüllten 5-Liter-Reservekanister mitzuführen.',
-          'Weil liegengebliebene Fahrzeuge ohne Sprit nicht mehr den vorgeschriebenen Mindestabstand zum Standstreifen einhalten können.'
-        ]
-      },
+      { cat: 'Verrückte Gesetze', term: 'Das Schweizer Meerschweinchen-Gesetz', sub: 'Was schreibt das Gesetz in der Schweiz für Meerschweinchen vor?', truth: 'man darf kein einzelnes Meerschweinchen alleine halten, es müssen mindestens zwei sein', botLies: ['nach 22 Uhr dürfen die Käfige nicht am offenen Fenster stehen', 'ab vier Meerschweinchen muss man extra Steuern zahlen', 'der Käfig muss jede Woche mit frischem Heu ausgelegt werden'] },
+      { cat: 'Verrückte Gesetze', term: 'Großbritannien: Salmon Act 1986', sub: 'Welche komische Regel steht in diesem britischen Gesetz?', truth: 'es ist verboten einen Lachs unter verdächtigen Umständen rumzutragen', botLies: ['jeder Lachs über 5 Kilo aus der Themse gehört erst mal dem Königshaus', 'nach Sonnenuntergang darf man auf Märkten keinen Lachs mehr laut verkaufen', 'beim Lachsangeln muss man eine rote Armbinde tragen'] },
+      { cat: 'Verrückte Gesetze', term: 'Japan: Das Metabo-Gesetz', sub: 'Wozu verpflichtet dieses Gesetz in Japan?', truth: 'Firmen und Städte müssen jedes Jahr den Bauchumfang von Leuten zwischen 40 und 74 messen', botLies: ['Restaurants müssen draufschreiben wie weit man für das Essen joggen müsste', 'Büroangestellte haben gesetzlich 15 Minuten gemeinsame Gymnastikpause am Tag', 'Automaten neben Schulen dürfen ab 18 Uhr keine Cola mehr verkaufen'] },
+      { cat: 'Verrückte Gesetze', term: 'Frankreich: Verordnung von Châteauneuf-du-Pape', sub: 'Was verbot der Bürgermeister dieses Weinorts 1954 offiziell?', truth: 'UFOs dürfen im Ort weder landen noch drüberfliegen', botLies: ['während der Weinlese darf im Dorf keine laute Rockmusik laufen', 'fremde Hunde brauchen in den Weinbergen einen Maulkorb aus Kork', 'Touristen dürfen leere Weinflaschen nur ohne Etikett mitnehmen'] },
+      { cat: 'Verrückte Gesetze', term: 'Deutschland: § 962 BGB (Bienen-Paragraph)', sub: 'Welches krasse Recht gibt dieser Paragraph im deutschen Gesetzbuch?', truth: 'ein Imker darf einfach auf fremde Grundstücke gehen um seinen abgehauenen Bienenschwarm einzufangen', botLies: ['wer Bienen auf dem Balkon hat muss dem Nachbarn jedes Jahr ein Glas Honig abgeben', 'wenn Bienen auf fremden Blumen sitzen darf der Nachbar sie nach 3 Stunden behalten', 'während der Apfelblüte darf man neben Bienenstöcken erst ab 11 Uhr Rasen mähen'] },
+      { cat: 'Verrückte Gesetze', term: 'Singapur: Das Kaugummi-Gesetz', sub: 'Wie streng regelt Singapur den Umgang mit Kaugummi?', truth: 'Verkauf und Mitbringen sind komplett verboten, außer medizinisch auf Rezept', botLies: ['Kaugummi darf man erst ab 21 mit Ausweis im Supermarkt kaufen', 'jede Packung muss extra Papier zum Einwickeln dabei haben', 'Kaugummi kauen ist nur zuhause erlaubt und nirgendwo draußen'] },
+      { cat: 'Verrückte Gesetze', term: 'Griechenland: Das Akropolis-Verbot', sub: 'Was ist auf der Akropolis in Athen offiziell verboten?', truth: 'spitze High Heels tragen, weil die Absätze den alten Marmor kaputtmachen', botLies: ['laut Pfeifen oder Singen damit sich keine losen Steine lösen', 'weiße Sonnencreme zum Sprühen weil die Säulen davon fleckig werden', 'Fotos mit Blitz nach 17 Uhr wegen den Eulen die da nisten'] },
+      { cat: 'Verrückte Gesetze', term: 'Italien (Eraclea): Die Strand-Verordnung', sub: 'Was wurde Urlaubern an diesem italienischen Strand verboten?', truth: 'Sandburgen bauen und tiefe Löcher buddeln, weil das angeblich Rettungswege blockiert', botLies: ['Handtücher hinlegen die breiter als 1,20 m sind', 'laute Holz-Clogs auf der Promenade in der Mittagszeit tragen', 'kalte Dosen im nassen Sand vorne am Wasser vergraben'] },
+      { cat: 'Verrückte Gesetze', term: 'Thailand: Das Geldschein-Gesetz', sub: 'Was gilt in Thailand als ziemlich schwere Straftat?', truth: 'mit dem Fuß auf einen Geldschein oder eine Münze treten, weil der König drauf ist', botLies: ['einen zerknüllten Schein mit der linken Hand an der Kasse rübergeben', 'mit klimperndem Kleingeld in der Hosentasche in einen Tempel gehen', 'Geldscheine als Lesezeichen in Bücher klemmen'] },
+      { cat: 'Verrückte Gesetze', term: 'USA (Gainesville): Das Hähnchen-Gesetz', sub: 'Was verbietet eine berühmte Stadtregel in dieser US-Stadt?', truth: 'Brathähnchen mit Messer und Gabel statt mit den Fingern zu essen', botLies: ['im Dunkeln ein Huhn ohne Leuchthalsband über die Straße führen', 'vegetarisches Essen auf der Karte als Chicken zu bezeichnen', 'mehr als drei Hähne pro Häuserblock zu halten'] },
+      { cat: 'Verrückte Gesetze', term: 'Schweden: Die Tanzgenehmigung (bis 2023)', sub: 'Wofür brauchten schwedische Bars fast 70 Jahre lang eine extra Erlaubnis?', truth: 'wenn Gäste spontan zur Musik getanzt haben gabs ohne Lizenz ein Bußgeld', botLies: ['wenn ein DJ nach Mitternacht mehr als drei englische Songs hintereinander spielt', 'für jede Tanzfläche die zu nah an der Theke war', 'für Volkstänze auf Holzböden nach 23 Uhr bei Hochzeiten'] },
+      { cat: 'Verrückte Gesetze', term: 'Deutschland: § 307 StGB', sub: 'Welche extrem krasse Tat steht echt im deutschen Strafgesetzbuch?', truth: 'eine Atombombe bzw. Kernenergie-Explosion auslösen (gibt mind. 5 Jahre Knast)', botLies: ['auf Waldwegen einfach eine eigene private Mautstelle aufbauen', 'absichtlich die Uhrzeit an öffentlichen Kirchtürmen verstellen', 'Heißluftballon fliegen ohne einen Kompass dabei zu haben'] },
+      { cat: 'Verrückte Gesetze', term: 'Samoa: Der Verkehrstag 2009', sub: 'Was hat der Inselstaat Samoa 2009 einfach über Nacht im Verkehr geändert?', truth: 'das ganze Land hat von Rechts- auf Linksverkehr gewechselt wegen billiger Gebrauchtwagen aus Australien', botLies: ['jeden ersten Sonntag im Monat wurden alle Autos auf der Insel verboten', 'neue Autos durften nur noch in hellen Farben lackiert sein wegen der Hitze', 'Hupen wurde komplett verboten und durch Handzeichen ersetzt'] },
+      { cat: 'Verrückte Gesetze', term: 'Dänemark: Das Namensgesetz', sub: 'Welche strenge Regel gibt es in Dänemark bei Babynamen?', truth: 'Eltern müssen den Vornamen aus einer staatlichen Liste nehmen oder extra Erlaubnis beantragen', botLies: ['jedes Kind braucht mind. einen skandinavischen Zweitnamen', 'zwei Geschwister dürfen nicht mit dem gleichen Buchstaben anfangen', 'der Name muss spätestens 7 Tage nach der Geburt feststehen'] },
+      { cat: 'Verrückte Gesetze', term: 'Deutschland: Liegenbleiben auf der Autobahn', sub: 'Warum kann ein komplett leerer Tank auf der Autobahn ein Bußgeld kosten?', truth: 'weil Spritmangel als eigene Schuld zählt und das dann verbotenes Halten auf der Autobahn ist', botLies: ['weil der Abschleppdienst dann automatisch doppelte Umweltgebühr melden muss', 'weil man eigentlich immer einen 5-Liter-Reservekanister im Auto haben muss', 'weil man ohne Sprit nicht mehr den Abstand zum Standstreifen einhalten kann'] },
 
       // ===================== KURIOSE GESCHICHTE (15) =====================
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der „Große Emu-Krieg" (Australien, 1932)',
-        sub: 'Was passierte bei diesem echten historischen Ereignis in Westaustralien?',
-        truth: 'Die australische Armee zog mit Maschinengewehren gegen zehntausende Ernte fressende Emus ins Feld – und musste sich erfolglos zurückziehen.',
-        botLies: [
-          'Zwei australische Bundesstaaten stritten vor Gericht wochenlang um das exklusive Recht, den Emu auf ihrer Flagge abzubilden.',
-          'Ein schiffbrüchiger Frachter ließ hunderte Zucht-Emus frei, die daraufhin den Hafen von Perth drei Tage lang lahmlegten.',
-          'Australische Bauern blockierten mit über tausend Emus das Parlament, um höhere Subventionen für Weizen durchzusetzen.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Operation Acoustic Kitty (CIA, 1960er)',
-        sub: 'Was verbarg sich hinter diesem sündhaft teuren Geheimprojekt der CIA?',
-        truth: 'Der Versuch, echte Katzen mit eingepflanzten Mikrofonen und Antennen zu lebenden Abhörgeräten gegen sowjetische Diplomaten zu machen.',
-        botLies: [
-          'Ein geheimes Sonar-System für U-Boote, das künstliche Katzenlaute aussendete, um feindliche Horchposten zu verwirren.',
-          'Eine verdeckte Abhöranlage, die in tausenden Spielzeug-Plüschkatzen für Botschaftskinder versteckt wurde.',
-          'Ein Verschlüsselungs-Code des Kalten Krieges, bei dem jedes Wort durch den Namen einer Katzenrasse ersetzt wurde.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der Londoner Bier-Tsunami (1814)',
-        sub: 'Welche unglaubliche Katastrophe traf im Oktober 1814 ein Londoner Stadtviertel?',
-        truth: 'In einer Brauerei platzten riesige Holzfässer und ergossen eine über eine Million Liter große Flutwelle aus Porter-Bier durch die Straßen.',
-        botLies: [
-          'Ein schwerer Sturm ließ vier voll beladene Bier-Frachtkähne auf der Themse kentern und färbte den Fluss zwei Tage lang braun.',
-          'Nach einem Streik der Brauer öffneten wütende Arbeiter sämtliche Zapfhähne der Stadt gleichzeitig und überfluteten den Marktplatz.',
-          'Durch ein falsch angeschlossenes Wasserrohr lief einen ganzen Nachmittag lang frisches Bier aus den öffentlichen Straßenbrunnen.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der „Eimer-Krieg" (Italien, 1325)',
-        sub: 'Worum ging es bei diesem berüchtigten mittelalterlichen Konflikt zwischen Bologna und Modena?',
-        truth: 'Ein blutiger Krieg zwischen zwei verfeindeten Stadtstaaten, bei dem Soldaten aus Modena einen schlichten Holzeimer als stolze Trophäe raubten.',
-        botLies: [
-          'Ein Streit über das Wasserrecht am Po, bei dem sich beide Städte gegenseitig monatelang mit Wassereimern bewarfen.',
-          'Ein Aufstand der Brunnenbauer, die sich weigerten, für den Adel vergoldete Eimer ohne Bezahlung herzustellen.',
-          'Eine legendäre Belagerung, bei der die Verteidiger kochendes Olivenöl statt Wasser aus Eimern von den Mauern gossen.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Die Tanzwut von Straßburg (1518)',
-        sub: 'Welches rätselhafte Phänomen erschütterte im Sommer 1518 die Stadt Straßburg?',
-        truth: 'Hunderte Menschen begannen plötzlich ohne erkennbaren Grund wochenlang unkontrolliert durch die Straßen der Stadt zu tanzen.',
-        botLies: [
-          'Der Stadtrat verbot nach einem Skandal sämtliche Bälle, woraufhin die Bürger aus Protest sieben Tage lang auf den Dächern tanzten.',
-          'Eine fahrende Musikergruppe soll angeblich mit einem neuartigen Dudelsack alle Pferde der Stadt scheu gemacht haben.',
-          'Ein Wettstreit zwischen zwei Zünften um den schönsten Walzer eskalierte in eine dreitägige Massenschlägerei.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Liechtensteins Feldzug von 1866',
-        sub: 'Warum ist dieser letzte militärische Einsatz der Armee von Liechtenstein weltberühmt?',
-        truth: 'Sie schickten 80 Soldaten in den Krieg – und kehrten ohne Verluste mit 81 Männern zurück, weil sie unterwegs einen österreichischen Freund mitbrachten.',
-        botLies: [
-          'Die Soldaten verliefen sich im dichten Alpennebel und marschierten versehentlich einen ganzen Tag lang zurück in die eigene Hauptstadt.',
-          'Weil beide Seiten das Schießpulver vergessen hatten, einigten sich die Generäle stattdessen auf ein Schachturnier.',
-          'Die gesamte Armee reiste aus Kostengründen mit regulären Postkutschen an und kam zwei Tage nach Friedensschluss an.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Ketchup in den 1830er Jahren',
-        sub: 'Wie vermarktete der amerikanische Arzt John Cook Bennett damals Tomaten-Ketchup?',
-        truth: 'Er verkaufte Ketchup in Pillenform als medizinisches Wundermittel gegen Verdauungsprobleme und Gelbsucht.',
-        botLies: [
-          'Er empfahl Ketchup als wirksame Politur, um angelaufenes Silberbesteck und Kupferpfannen wieder glänzend zu machen.',
-          'Er ließ Seeleute täglich drei Löffel Ketchup trinken, weil er glaubte, die rote Farbe schütze vor Seekrankheit.',
-          'Er nutzte eingedickten Ketchup als günstige rote Tinte für offizielle Rezepte und Apotheken-Etiketten.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der Karotten-Mythos (Zweiter Weltkrieg)',
-        sub: 'Warum verbreitete sich damals plötzlich der Glaube, Karotten würden das Sehen im Dunkeln extrem verbessern?',
-        truth: 'Die britische Luftwaffe streute das Gerücht gezielt als Propaganda, um ihre geheime neue Radartechnik vor Deutschland zu verbergen.',
-        botLies: [
-          'Weil englische Bauern 1941 eine gewaltige Rekordernte eingefahren hatten und nicht wussten, wohin mit den Millionen Tonnen Karotten.',
-          'Weil ein bekannter Augenarzt in London versehentlich Vitamin A mit einem neuen Nachtsicht-Fernglas verwechselte.',
-          'Weil U-Boot-Besatzungen wegen Platzmangels fast ausschließlich getrocknete Karotten als Proviant an Bord hatten.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Bär Wojtek im Zweiten Weltkrieg',
-        sub: 'Welche außergewöhnliche Rolle spielte der syrische Braunbär „Wojtek"?',
-        truth: 'Er wurde offiziell als Soldat mit eigenem Soldbuch in die polnische Armee aufgenommen und trug im Gefecht schwere Artilleriegranaten.',
-        botLies: [
-          'Er floh aus einem Warschauer Zoo und bewachte über zwei Jahre lang heimlich einen wichtigen Vorratsbunker der Alliierten.',
-          'Er diente als offizielles Maskottchen auf einem britischen Zerstörer und warnte die Crew angeblich durch Brüllen vor Nebelbänken.',
-          'Er wurde von Partisanen trainiert, versteckte Nachrichtenkapseln in seinem Halsband durch die Berge zu schmuggeln.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der „Schweine-Krieg" (1859)',
-        sub: 'Was war das Besondere an diesem Grenzkonflikt zwischen den USA und Großbritannien?',
-        truth: 'Kriegsschiffe und hunderte Soldaten standen sich kampfbereit gegenüber – das einzige Opfer des gesamten Konflikts blieb ein erschossenes Hausschwein.',
-        botLies: [
-          'Zwei Farmer-Milizen tauschten statt Kugeln drei Wochen lang gestohlene Schweine als Geiseln an der kanadischen Grenze aus.',
-          'Ein britischer General weigerte sich anzugreifen, weil eine Herde Wildschweine nachts die gesamte Munition zertrampelt hatte.',
-          'Der Friedensvertrag wurde am Ende dadurch besiegelt, dass beide Länder gemeinsam ein gigantisches Spanferkel grillten.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Die „Geisterarmee" der USA (1944)',
-        sub: 'Mit welchen ungewöhnlichen Mitteln täuschte diese geheime US-Spezialeinheit die Gegenseite?',
-        truth: 'Künstler, Designer und Tontechniker bauten aufblasbare Gummipanzer auf und spielten über Riesenlautsprecher echte Panzergeräusche ab.',
-        botLies: [
-          'Soldaten schnallten sich verkehrt herum montierte Stiefel an, damit Späher im Schlamm die falsche Marschrichtung ablasen.',
-          'Sie ließen nachts tausende weiß beleuchtete Wetterballons steigen, um eine riesige Fallschirmjäger-Invasion vorzutäuschen.',
-          'Sie sendeten über gekaperte Radiosender stundenlang gefälschte Wetterberichte, um feindliche Flüge am Boden zu halten.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der Erfinder der Pringles-Dose (Fredric Baur)',
-        sub: 'Welchen skurrilen letzten Wunsch äußerte der Designer der legendären Chips-Röhre?',
-        truth: 'Er war so stolz auf seine Erfindung, dass ein Teil seiner Asche auf eigenen Wunsch in einer echten Pringles-Dose beigesetzt wurde.',
-        botLies: [
-          'Er verfügte testamentarisch, dass auf seinem Grabstein die exakte mathematische Formel der sattelförmigen Chips-Kurve eingraviert wird.',
-          'Er schenkte jedem seiner Enkelkinder zur Hochzeit exakt 100 leere Pringles-Dosen gefüllt mit Ein-Dollar-Münzen.',
-          'Er forderte lebenslang kostenlose Lieferungen, aber ausschließlich in der Sorte „Original", weil er Paprika nicht ausstehen konnte.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Der erste Computer-„Bug" (1947)',
-        sub: 'Wie wurde das Wort „Bug" für einen Computerfehler weltberühmt?',
-        truth: 'Ingenieure fanden eine echte tote Motte in einem Relais des Großrechners Mark II und klebten sie ins Logbuch.',
-        botLies: [
-          'Ein frustrierter Programmierer malte einen wütenden Käfer auf eine fehlerhafte Lochkarte, die den ganzen Rechner blockierte.',
-          'Der Spitzname des ersten Rechenzentrums in Harvard lautete „The Bug House", weil es in einem alten Holzschuppen stand.',
-          'Die frühen Rechenmaschinen gaben bei Abstürzen ein lautes Summen von sich, das genau wie ein Hornissenschwarm klang.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Das „Jahr ohne Sommer" (1816)',
-        sub: 'Was löste im Jahr 1816 Schnee im Juni und indirekt die Entstehung von „Frankenstein" aus?',
-        truth: 'Die gewaltige Aschewolke nach dem Ausbruch des indonesischen Vulkans Tambora verdunkelte weltweit den Himmel und ließ die Temperaturen abstürzen.',
-        botLies: [
-          'Eine extrem seltene Sonnenfinsternis-Serie sorgte wochenlang für kalte Winde über Nordeuropa und Nordamerika.',
-          'Ein riesiger Eisberg aus der Arktis blockierte angeblich Teile des Golfstroms und kühlte die Atlantikküsten drastisch ab.',
-          'Wissenschaftler hatten sich im Kalender verrechnet und feierten das Sommerhalbjahr in mehreren Ländern zwei Monate zu früh.'
-        ]
-      },
-      {
-        cat: 'Kuriose Geschichte',
-        term: 'Das kürzeste Telegramm der Literaturgeschichte',
-        sub: 'Wie erkundigte sich Schriftsteller Victor Hugo 1862 nach den Verkaufszahlen von „Les Misérables"?',
-        truth: 'Er schickte seinem Verleger nur ein einziges „?" – und bekam als Antwort einfach ein „!" zurück.',
-        botLies: [
-          'Er schickte nur das Wort „Brot?" als Code für Geld – und der Verleger antwortete mit „Champagner!".',
-          'Er schickte lediglich die Zahl „0?" – und erhielt am nächsten Tag die Antwort „100000!".',
-          'Er telegrafierte nur „Gut?" – und sein Verleger antwortete knapp mit „Ausverkauft".'
-        ]
-      },
+      { cat: 'Kuriose Geschichte', term: 'Der Große Emu-Krieg (Australien, 1932)', sub: 'Was ist bei diesem echten Ereignis in Australien passiert?', truth: 'die australische Armee hat mit Maschinengewehren gegen zehntausende Emus gekämpft und am Ende verloren', botLies: ['zwei Bundesstaaten haben sich wochenlang gestritten wer den Emu auf die Flagge darf', 'hunderte Emus sind von einem Schiff abgehauen und haben den Hafen blockiert', 'Bauern haben mit tausend Emus das Parlament abgesperrt für mehr Geld'] },
+      { cat: 'Kuriose Geschichte', term: 'Operation Acoustic Kitty (CIA)', sub: 'Was war dieses sündhaft teure Geheimprojekt der CIA?', truth: 'sie wollten echte Katzen mit eingepflanzten Mikrofonen als lebende Abhörwanzen nutzen', botLies: ['ein U-Boot-Sonar das künstliche Katzengeräusche sendet um Gegner zu verwirren', 'versteckte Mikrofone in tausenden Plüschkatzen für Kinder von Diplomaten', 'ein Geheimcode im Kalten Krieg wo jedes Wort eine Katzenrasse war'] },
+      { cat: 'Kuriose Geschichte', term: 'Der Londoner Bier-Tsunami (1814)', sub: 'Welche irre Katastrophe traf 1814 ein Viertel in London?', truth: 'in einer Brauerei sind riesige Fässer geplatzt und über eine Million Liter Bier sind durch die Straßen geflutet', botLies: ['vier volle Bier-Schiffe sind im Sturm auf der Themse gesunken und der Fluss war tagelang braun', 'streikende Arbeiter haben alle Zapfhähne aufgedreht und den Marktplatz geflutet', 'durch ein falsches Rohr kam einen Nachmittag lang Bier aus den Straßenbrunnen'] },
+      { cat: 'Kuriose Geschichte', term: 'Der Eimer-Krieg (Italien, 1325)', sub: 'Worum ging es bei diesem mittelalterlichen Krieg zwischen Bologna und Modena?', truth: 'richtiger Krieg zwischen zwei Städten, bei dem Soldaten einen simplen Holzeimer als Trophäe geklaut haben', botLies: ['Streit ums Flusswasser wo sich beide Städte monatelang mit Eimern beworfen haben', 'Aufstand der Brunnenbauer weil der Adel keine vergoldeten Eimer bezahlt hat', 'Belagerung wo heißes Olivenöl statt Wasser aus Eimern von der Mauer gekippt wurde'] },
+      { cat: 'Kuriose Geschichte', term: 'Die Tanzwut von Straßburg (1518)', sub: 'Welches seltsame Phänomen gab es im Sommer 1518 in Straßburg?', truth: 'hunderte Leute haben plötzlich wochenlang ohne Grund und unkontrolliert auf der Straße getanzt', botLies: ['die Stadt hat alle Bälle verboten und die Leute haben aus Protest eine Woche auf den Dächern getanzt', 'ein neuer Dudelsack einer Musikgruppe hat angeblich alle Pferde verrückt gemacht', 'ein Walzer-Wettbewerb ist komplett in einer Massenschlägerei eskaliert'] },
+      { cat: 'Kuriose Geschichte', term: 'Liechtensteins Feldzug 1866', sub: 'Warum ist dieser letzte Kriegseinsatz von Liechtenstein so legendär?', truth: 'sie sind mit 80 Soldaten losgezogen und mit 81 zurückgekommen, weil unterwegs ein Österreicher ihr Kumpel wurde', botLies: ['die Soldaten haben sich im Nebel verlaufen und sind versehentlich wieder heim marschiert', 'beide Seiten hatten das Schießpulver vergessen und haben stattdessen Schach gespielt', 'sie sind mit normalen Postkutschen angereist und kamen erst nach Kriegsende an'] },
+      { cat: 'Kuriose Geschichte', term: 'Ketchup in den 1830er Jahren', sub: 'Wie hat ein amerikanischer Arzt damals Tomaten-Ketchup verkauft?', truth: 'als Medizin in Pillenform gegen Bauchschmerzen und Verdauungsprobleme', botLies: ['als Politur damit altes Silberbesteck und Pfannen wieder glänzen', 'Seeleute sollten jeden Tag drei Löffel davon gegen Seekrankheit trinken', 'als billige rote Tinte für Rezepte und Etiketten in der Apotheke'] },
+      { cat: 'Kuriose Geschichte', term: 'Der Karotten-Mythos (2. Weltkrieg)', sub: 'Woher kommt der Glaube, dass man durch Karotten im Dunkeln super sieht?', truth: 'britische Propaganda damit die Deutschen nichts von der neuen geheimen Radartechnik mitkriegen', botLies: ['Bauern in England hatten eine riesige Überernte und mussten die ganzen Karotten loswerden', 'ein Augenarzt in London hat Vitamin A mit einem neuen Nachtsichtgerät verwechselt', 'U-Boot-Crews hatten wegen Platzmangel fast nur getrocknete Karotten an Bord'] },
+      { cat: 'Kuriose Geschichte', term: 'Bär Wojtek im 2. Weltkrieg', sub: 'Welche irre Rolle hatte der Braunbär Wojtek?', truth: 'er war offiziell Soldat in der polnischen Armee mit eigenem Soldbuch und hat schwere Munition geschleppt', botLies: ['er ist aus dem Zoo ausgebrochen und hat zwei Jahre lang einen Vorratsbunker bewacht', 'er war Maskottchen auf einem Kriegsschiff und hat die Crew vor Nebel gewarnt', 'Partisanen haben ihn trainiert geheime Nachrichten im Halsband über die Berge zu bringen'] },
+      { cat: 'Kuriose Geschichte', term: 'Der Schweine-Krieg (1859)', sub: 'Was war das Besondere an diesem Grenzkonflikt zwischen USA und Großbritannien?', truth: 'Kriegsschiffe und Soldaten standen bereit, aber das einzige Opfer im ganzen Krieg war ein erschossenes Schwein', botLies: ['Farmer an der Grenze haben wochenlang geklaute Schweine als Geiseln ausgetauscht', 'ein General konnte nicht angreifen weil Wildschweine nachts die Munition zertrampelt haben', 'der Frieden wurde am Ende mit einem riesigen gemeinsamen Spanferkel gefeiert'] },
+      { cat: 'Kuriose Geschichte', term: 'Die Geisterarmee der USA (1944)', sub: 'Wie hat diese geheime US-Spezialeinheit den Gegner getäuscht?', truth: 'Künstler und Tontechniker haben aufblasbare Gummipanzer aufgestellt und Panzergeräusche über Lautsprecher abgespielt', botLies: ['Soldaten trugen falsch herum montierte Stiefel damit die Spuren im Schlamm falsch aussehen', 'sie ließen nachts tausende weiße Ballons steigen um Fallschirmjäger vorzutäuschen', 'sie haben über gekaperte Radiosender falsche Wetterberichte durchgegeben'] },
+      { cat: 'Kuriose Geschichte', term: 'Der Erfinder der Pringles-Dose', sub: 'Welchen skurrilen letzten Wunsch hatte der Designer Fredric Baur?', truth: 'ein Teil seiner Asche wurde auf eigenen Wunsch in einer echten Pringles-Dose beerdigt', botLies: ['auf seinem Grabstein sollte die Mathe-Formel von der Chips-Kurve stehen', 'jedes Enkelkind bekam zur Hochzeit 100 leere Pringles-Dosen voll mit 1-Dollar-Münzen', 'er wollte lebenslang Gratis-Pringles aber nur Original weil er Paprika gehasst hat'] },
+      { cat: 'Kuriose Geschichte', term: 'Der erste Computer-Bug (1947)', sub: 'Wie wurde das Wort Bug für einen Computerfehler berühmt?', truth: 'Ingenieure haben eine echte tote Motte in einem Rechner gefunden und ins Logbuch geklebt', botLies: ['ein genervter Programmierer hat einen Käfer auf eine kaputte Lochkarte gemalt', 'das erste Rechenzentrum in Harvard hieß Bug House weil es in einem alten Schuppen war', 'die alten Rechner haben beim Absturz so laut gesummt wie ein Hornissenschwarm'] },
+      { cat: 'Kuriose Geschichte', term: 'Das Jahr ohne Sommer (1816)', sub: 'Was hat 1816 für Schnee im Juni gesorgt?', truth: 'eine riesige Aschewolke vom Vulkanausbruch des Tambora in Indonesien hat den Himmel verdunkelt', botLies: ['mehrere seltene Sonnenfinsternisse direkt hintereinander haben Europa abgekühlt', 'ein gigantischer Eisberg aus der Arktis hat angeblich den Golfstrom blockiert', 'man hatte sich im Kalender verrechnet und den Sommer zwei Monate zu früh gezählt'] },
+      { cat: 'Kuriose Geschichte', term: 'Das kürzeste Telegramm der Literaturgeschichte', sub: 'Wie fragte Victor Hugo 1862 seinen Verleger, wie sich sein Buch verkauft?', truth: 'er schickte nur ein einziges „?“ und bekam als Antwort einfach ein „!“ zurück', botLies: ['er schrieb nur „Brot?“ und der Verleger antwortete „Champagner!“', 'er schickte nur „0?“ und kriegte am nächsten Tag „100000!“ zurück', 'er telegrafierte nur „Gut?“ und die Antwort war einfach „Ausverkauft“'] },
 
       // ===================== ABGEFAHRENE BERUFE (15) =====================
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Oshiya (Japan)',
-        sub: 'Was ist die tägliche Aufgabe eines „Oshiya" in Tokio?',
-        truth: 'Professionelle „Schieber" mit weißen Handschuhen, die zur Rushhour Fahrgäste sanft in völlig überfüllte U-Bahnen drücken.',
-        botLies: [
-          'Spezialisierte Nachtwächter in Kapselhotels, die leise schnarchende Gäste sanft auf die Seite drehen.',
-          'Traditionelle Tee-Meister, die in Schnellzügen auf Knopfdruck frischen Matcha direkt am Sitzplatz aufschäumen.',
-          'Straßenlotsen an der Shibuya-Kreuzung, die mit Leuchtstäben verlorene Touristen in die richtige Richtung winken.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Knocker-Upper (Historisches Großbritannien)',
-        sub: 'Wofür bezahlten Fabrikarbeiter im 19. Jahrhundert einen „Knocker-Upper"?',
-        truth: 'Als menschliche Wecker klopften sie morgens mit langen Bambusstöcken oder Erbsenrohren an die Schlafzimmerfenster, damit niemand verschlief.',
-        botLies: [
-          'Als Türsteher vor Kohleminen, die mit Holzhämmern gegen die Stützbalken klopften, um morsches Holz zu erkennen.',
-          'Als bezahlte Stimmungsmacher im Theater, die bei langweiligen Stücken kräftig mit Stöcken auf den Boden klopften.',
-          'Als Postboten der Nachtschicht, die wichtige Telegramme lautstark an hölzerne Haustüren hämmerten.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Golfball-Taucher',
-        sub: 'Womit verdienen professionelle Golfball-Taucher teilweise erstaunlich viel Geld?',
-        truth: 'Sie tauchen in trüben Wasserhindernissen auf großen Golfplätzen nach tausenden versenkten Golfbällen und verkaufen sie wieder.',
-        botLies: [
-          'Sie reinigen unter Wasser die komplizierten Bewässerungsdüsen, die auf Luxus-Golfplätzen unter Seen verlegt sind.',
-          'Sie prüfen in speziellen Wassertanks den Auftrieb und die Aerodynamik neuer Profi-Golfbälle.',
-          'Sie entfernen auf schottischen Küstenplätzen nach Stürmen angespülte Algen aus den Wassergräben.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Foley Artist',
-        sub: 'Was machen sogenannte „Foley Artists" in der Film- und Serienbranche?',
-        truth: 'Sie erzeugen im Tonstudio mit Alltagsgegenständen wie Sellerie oder Kokosnüssen realistische Geräusche wie Schritte oder brechende Knochen.',
-        botLies: [
-          'Sie bekleben spiegelnde Glasflächen und Bildschirme an Filmsets mit Spezialfolien, damit man die Kamera nicht sieht.',
-          'Sie gestalten handgemalte Fantasie-Landkarten und mittelalterliche Urkunden als Requisiten für Fantasy-Filme.',
-          'Sie bügeln und altern Kostüme künstlich mit Sandpapier, damit neue Kleidung wie jahrelang getragen aussieht.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Eisberg-Schlepper (Nordatlantik)',
-        sub: 'Was ist der extrem gefährliche Job von Eisberg-Schleppern vor der Küste Kanadas?',
-        truth: 'Spezialisierte Schiffsteams legen gewaltige Seile um treibende Eisberge und ziehen sie auf einen anderen Kurs, damit sie keine Bohrinseln rammen.',
-        botLies: [
-          'Sie schneiden große Blöcke aus Gletschereis ab und liefern sie gekühlt an Luxusbars in New York und Tokio.',
-          'Sie markieren riesige Eisberge mit riesigen orangefarbenen Farbkanonen, damit Frachter sie im Nebel besser sehen.',
-          'Sie verankern Forschungsstationen mit schweren Stahlketten direkt an flachen Tafeleisbergen.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Kükensexer',
-        sub: 'Worin besteht die extrem gut bezahlte Spezialfähigkeit eines Kükensexers?',
-        truth: 'Sie erkennen in Geflügelbrütereien in Sekundenbruchteilen mit hoher Trefferquote das Geschlecht frisch geschlüpfter Küken.',
-        botLies: [
-          'Sie sortieren in Großbäckereien Eier nach Größe, Schalendicke und Dotterfarbe unter speziellen UV-Lampen.',
-          'Sie sind Experten für historische Brutmaschinen, die die exakte Luftfeuchtigkeit auf Zehntelprozent einstellen.',
-          'Sie züchten besonders seltene Zierhühner für internationale Geflügelausstellungen und Museen.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Achselhöhlen-Riecher',
-        sub: 'Warum stellen große Kosmetikkonzerne professionelle Achselhöhlen-Riecher an?',
-        truth: 'Sie schnuppern im Labor an den Achseln von Testpersonen, um die Wirksamkeit neuer Deodorants wissenschaftlich zu bewerten.',
-        botLies: [
-          'Sie testen in Sportbekleidungsfabriken, ob neue Funktionsshirts auch nach zehn Waschgängen geruchsneutral bleiben.',
-          'Sie prüfen Parfüm-Rohstoffe auf allergische Hautreaktionen, indem sie feine Duftproben auf Textilien bewerten.',
-          'Sie arbeiten in historischen Textilmuseen, um alte Uniformen anhand ihres Geruchs korrekt zu konservieren.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Entschuldigungs-Agent (Japan)',
-        sub: 'Was macht eine japanische „Entschuldigungs-Agentur" gegen Honorar?',
-        truth: 'Man engagiert professionelle Dienstleister, die sich stellvertretend oder begleitend formvollendet bei Chefs, Kunden oder Partnern entschuldigen.',
-        botLies: [
-          'Sie schreiben handkalligrafierte Entschuldigungsbriefe für Politiker, die einen öffentlichen Skandal überstehen müssen.',
-          'Sie schulen Manager in dreitägigen Seminaren, wie tief man sich vor laufenden Fernsehkameras verbeugen muss.',
-          'Sie überbringen unangenehme Kündigungen in Firmen, damit Vorgesetzte das Gespräch nicht selbst führen müssen.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Schlangenmelker',
-        sub: 'Warum setzen sich Schlangenmelker täglich tödlicher Gefahr aus?',
-        truth: 'Sie entnehmen hochgiftigen Schlangen im Labor vorsichtig reines Gift, damit daraus lebensrettende Gegengifte hergestellt werden können.',
-        botLies: [
-          'Sie massieren träge Riesenschlangen in großen Zoos, damit die Tiere nach langen Winterpausen wieder fressen.',
-          'Sie gewinnen aus Schlangenhäuten feine Öle, die in traditionellen asiatischen Musikinstrumenten verwendet werden.',
-          'Sie testen neue bissfeste Spezialhandschuhe für Feuerwehrleute und Wildhüter unter realen Bedingungen.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Professioneller Schlangesteher',
-        sub: 'Wofür engagieren Menschen in Großstädten wie New York oder London einen „Line Sitter"?',
-        truth: 'Die Dienstleister stellen sich gegen Stundenlohn stundenlang für Kunden vor Behörden, gehypten Restaurants oder Produkt-Launches an.',
-        botLies: [
-          'Sie organisieren bei großen Konzerten die Absperrbänder und schlichten Streitigkeiten zwischen ungeduldigen Fans.',
-          'Sie messen für Städte und Flughäfen mit Stoppuhren die durchschnittliche Wartezeit an Sicherheitskontrollen.',
-          'Sie füllen als bezahlte Statisten die Warteschlangen vor neu eröffneten Clubs, damit der Laden begehrt wirkt.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Bett-Wärmer (Luxushotels)',
-        sub: 'Was war der skurrile Service, den eine britische Hotelkette testweise anbot?',
-        truth: 'Mitarbeiter in speziellen sauberen Ganzkörper-Wärmeanzügen legten sich kurz vor Ankunft der Gäste für fünf Minuten ins Bett, um die Matratze vorzuwärmen.',
-        botLies: [
-          'Mitarbeiter bügelten vor jedem Check-in sämtliche Bettlaken direkt auf der Matratze mit heißen Kupferpfannen warm.',
-          'Spezielle Techniker stellten für jeden Gast die individuelle Lufttemperatur unter der Bettdecke über versteckte Schläuche ein.',
-          'Hotelpagen tauschten jede Nacht um Punkt 22 Uhr kalte Kopfkissen gegen frisch aus dem Wärmeschrank geholte Kissen aus.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Tierfutter-Verkoster',
-        sub: 'Was gehört tatsächlich zum Arbeitsalltag eines professionellen Tierfutter-Verkosters?',
-        truth: 'Lebensmitteltechniker probieren Hunde- und Katzenfutter auf Geschmack, Geruch und Konsistenz, bevor es in den Supermarkt kommt.',
-        botLies: [
-          'Sie beobachten in großen Tierheimen per Kamera, welche neuen Futtersorten von Hunden zuerst gefressen werden.',
-          'Sie wiegen in Chemielaboren den genauen Vitamingehalt ab, dürfen das Futter aber aus Hygienegründen niemals berühren.',
-          'Sie kochen in exklusiven Tierhotels frische Menüs nach den Rezepten der Tierbesitzer nach.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Farbtrocknungs-Beobachter',
-        sub: 'Gibt es wirklich Menschen, die beruflich „Farbe beim Trocknen zusehen"?',
-        truth: 'Ja: Laboranten bei Lackherstellern messen und beobachten exakt, wie schnell Farben trocknen und wie sich Oberfläche und Farbton dabei verändern.',
-        botLies: [
-          'Ja: In alten Museen überwachen Restauratoren rund um die Uhr frisch gestrichene Säle, damit kein Besucher an die Wand lehnt.',
-          'Ja: In Autofabriken prüfen Mitarbeiter mit Wärmekameras, ob der Lack in der prallen Sonne Blasen wirft.',
-          'Ja: Bei Filmproduktionen sitzen Praktikanten neben frisch bemalten Kulissen, um sofort Staubkörner wegzupusten.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Professionelle Trauergäste',
-        sub: 'Was ist die Aufgabe von bezahlten Trauergästen, die es in mehreren Kulturen gibt?',
-        truth: 'Sie werden für Beerdigungen gebucht, um laut zu weinen und zu trauern, damit der Verstorbene ein würdevolles und gut besuchtes Geleit erhält.',
-        botLies: [
-          'Sie begleiten einsame ältere Menschen bei Friedhofsbesuchen und lesen dort Gedichte an den Familiengräbern vor.',
-          'Sie organisieren die perfekte Sitzordnung in Trauerhallen, damit zerstrittene Familienzweige nicht nebeneinander sitzen.',
-          'Sie verfassen für Nachrufe in Lokalzeitungen besonders poetische Lebensläufe innerhalb weniger Stunden.'
-        ]
-      },
-      {
-        cat: 'Abgefahrene Berufe',
-        term: 'Glückskeks-Texter',
-        sub: 'Wer steckt hinter den hunderten kleinen Weissagungen in asiatischen Restaurants?',
-        truth: 'Bezahlte Autoren erfinden für große Keksfabriken hunderte kurze, optimistische Sprüche und Lebensweisheiten für die kleinen Papierzettel.',
-        botLies: [
-          'Ein spezielles Übersetzungsbüro in San Francisco übersetzt ausschließlich 3.000 Jahre alte chinesische Sprichwörter.',
-          'Die Fabriken drucken seit den 1960er Jahren per Gesetz immer dieselben 500 geschützten Standard-Sätze.',
-          'Jeder Mitarbeiter einer Keksfabrik muss einmal im Monat zehn neue Zettel-Sprüche für die Produktion einreichen.'
-        ]
-      }
+      { cat: 'Abgefahrene Berufe', term: 'Oshiya (Japan)', sub: 'Was macht ein Oshiya in Tokio beruflich?', truth: 'Schieber mit weißen Handschuhen die zur Rushhour die Leute in völlig überfüllte U-Bahnen drücken', botLies: ['Nachtwächter in Kapselhotels die schnarchende Gäste vorsichtig auf die Seite drehen', 'Tee-Meister im Schnellzug die auf Knopfdruck frischen Matcha am Platz machen', 'Lotsen an der Shibuya-Kreuzung die Touristen mit Leuchtstäben den Weg zeigen'] },
+      { cat: 'Abgefahrene Berufe', term: 'Knocker-Upper (früher in England)', sub: 'Wofür haben Fabrikarbeiter im 19. Jahrhundert einen Knocker-Upper bezahlt?', truth: 'menschliche Wecker die morgens mit langen Stöcken oder Erbsenrohren ans Schlafzimmerfenster geklopft haben', botLies: ['Arbeiter in Kohleminen die mit Holzhämmern gegen Stützbalken klopften um morsches Holz zu hören', 'bezahlte Leute im Theater die bei langweiligen Stücken laut auf den Boden klopften', 'Nacht-Postboten die wichtige Telegramme laut an die Haustür gehämmert haben'] },
+      { cat: 'Abgefahrene Berufe', term: 'Golfball-Taucher', sub: 'Womit verdienen Golfball-Taucher teilweise richtig viel Geld?', truth: 'sie tauchen in den Seen auf Golfplätzen nach tausenden versenkten Golfbällen und verkaufen sie wieder', botLies: ['sie reinigen unter Wasser die Bewässerungsdüsen auf teuren Golfplätzen', 'sie testen in Wassertanks wie gut neue Profi-Golfbälle schwimmen', 'sie holen auf Golfplätzen am Meer die Algen aus den Wassergräben'] },
+      { cat: 'Abgefahrene Berufe', term: 'Foley Artist', sub: 'Was machen Foley Artists bei Filmen und Serien?', truth: 'sie machen im Studio mit Alltagssachen wie Sellerie oder Kokosnüssen Geräusche wie Schritte oder brechende Knochen nach', botLies: ['sie bekleben Spiegel und Fenster am Set mit Folie damit man die Kamera nicht sieht', 'sie malen alte Landkarten und Urkunden per Hand als Requisiten für Fantasy-Filme', 'sie machen neue Kostüme mit Sandpapier extra kaputt damit sie alt aussehen'] },
+      { cat: 'Abgefahrene Berufe', term: 'Eisberg-Schlepper', sub: 'Was ist der ziemlich gefährliche Job von Eisberg-Schleppern vor Kanada?', truth: 'sie legen riesige Seile um treibende Eisberge und ziehen sie weg damit sie keine Bohrinseln rammen', botLies: ['sie sägen große Blöcke aus Gletschereis für teure Cocktailbars in New York', 'sie sprühen Eisberge mit orangefarbener Farbe an damit Schiffe sie im Nebel sehen', 'sie ketten kleine Forschungsstationen direkt an flachen Eisbergen fest'] },
+      { cat: 'Abgefahrene Berufe', term: 'Kükensexer', sub: 'Was ist die extrem gut bezahlte Fähigkeit von einem Kükensexer?', truth: 'in Sekundenbruchteilen erkennen ob ein frisch geschlüpftes Küken männlich oder weiblich ist', botLies: ['in Großbäckereien Eier unter UV-Licht nach Größe und Schale sortieren', 'Experten für alte Brutmaschinen die genau die Luftfeuchtigkeit einstellen', 'Züchter von super seltenen Zierhühnern für Ausstellungen'] },
+      { cat: 'Abgefahrene Berufe', term: 'Achselhöhlen-Riecher', sub: 'Warum stellen Kosmetikfirmen echt Achselhöhlen-Riecher an?', truth: 'sie schnuppern im Labor an den Achseln von Testpersonen um zu checken ob neue Deos wirken', botLies: ['sie prüfen bei Sportkleidung ob Shirts nach zehnmal Waschen noch stinken', 'sie testen Parfüm-Zutaten auf Stoffproben wegen Allergien', 'sie arbeiten in Museen um alte Uniformen am Geruch richtig zu lagern'] },
+      { cat: 'Abgefahrene Berufe', term: 'Entschuldigungs-Agent (Japan)', sub: 'Was macht eine japanische Entschuldigungs-Agentur gegen Geld?', truth: 'man bucht Profis die sich für dich oder mit dir förmlich beim Chef, Kunden oder Partner entschuldigen', botLies: ['sie schreiben schicke handgeschriebene Entschuldigungsbriefe für Politiker', 'sie trainieren Manager wie tief man sich vor der Kamera verbeugen muss', 'sie überbringen unangenehme Kündigungen damit der Chef es nicht selber machen muss'] },
+      { cat: 'Abgefahrene Berufe', term: 'Schlangenmelker', sub: 'Warum machen Schlangenmelker diesen lebensgefährlichen Job?', truth: 'sie holen Giftschlangen im Labor vorsichtig Gift ab damit daraus Gegengifte gemacht werden können', botLies: ['sie massieren faule Riesenschlangen im Zoo damit sie nach dem Winter wieder fressen', 'sie gewinnen Öl aus Schlangenhäuten für asiatische Musikinstrumente', 'sie testen neue bissfeste Handschuhe für Wildhüter unter echten Bedingungen'] },
+      { cat: 'Abgefahrene Berufe', term: 'Professioneller Schlangesteher', sub: 'Wofür buchen Leute in New York oder London einen Line Sitter?', truth: 'sie stellen sich gegen Stundenlohn für andere stundenlang vor Ämtern, Restaurants oder Sneaker-Drops an', botLies: ['sie regeln bei Konzerten die Absperrbänder und beruhigen ungeduldige Fans', 'sie stoppen für Flughäfen die Wartezeit an den Kontrollen', 'sie spielen bezahlte Warteschlange vor neuen Clubs damit der Laden voll wirkt'] },
+      { cat: 'Abgefahrene Berufe', term: 'Bett-Wärmer (Luxushotels)', sub: 'Was war das für ein verrückter Service einer britischen Hotelkette?', truth: 'Mitarbeiter im sauberen Wärmeanzug legten sich kurz vor Ankunft der Gäste für 5 Minuten ins Bett zum Vorwärmen', botLies: ['Mitarbeiter bügelten vor jedem Check-in die Laken mit heißen Kupferpfannen warm', 'Techniker stellten über kleine Schläuche die genaue Wunschtemperatur unter der Decke ein', 'Pagen brachten jeden Abend um 22 Uhr frisch vorgewärmte Kopfkissen aufs Zimmer'] },
+      { cat: 'Abgefahrene Berufe', term: 'Tierfutter-Verkoster', sub: 'Was gehört echt zum Job von einem Tierfutter-Verkoster?', truth: 'sie probieren wirklich Hunde- und Katzenfutter auf Geschmack und Konsistenz bevor es in den Laden kommt', botLies: ['sie schauen in Tierheimen per Kamera welches neue Futter Hunde zuerst essen', 'sie messen im Labor die Vitamine dürfen das Futter aber nie anfassen', 'sie kochen in Luxus-Tierhotels frische Menüs nach Wunsch der Besitzer'] },
+      { cat: 'Abgefahrene Berufe', term: 'Farbtrocknungs-Beobachter', sub: 'Gibt es wirklich Leute die beruflich Farbe beim Trocknen zuschauen?', truth: 'ja, Laboranten bei Lackfirmen schauen und messen genau wie schnell Farbe trocknet und ob sich der Farbton ändert', botLies: ['ja, in alten Museen passen Leute rund um die Uhr auf frisch gestrichene Wände auf', 'ja, in Autofabriken schauen Mitarbeiter mit Wärmekameras ob der Lack Blasen wirft', 'ja, bei Filmdrehs sitzen Praktikanten neben bemalten Kulissen zum Staub wegpusten'] },
+      { cat: 'Abgefahrene Berufe', term: 'Professionelle Trauergäste', sub: 'Was ist die Aufgabe von bezahlten Trauergästen?', truth: 'sie werden für Beerdigungen gebucht um dort laut zu weinen und zu trauern damit es gut besucht und würdevoll wirkt', botLies: ['sie gehen mit einsamen älteren Leuten auf den Friedhof und lesen Gedichte vor', 'sie planen die Sitzordnung bei Trauerfeiern damit zerstrittene Familien nicht nebeneinander sitzen', 'sie schreiben innerhalb weniger Stunden poetische Nachrufe für Lokalzeitungen'] },
+      { cat: 'Abgefahrene Berufe', term: 'Glückskeks-Texter', sub: 'Wer steckt hinter den ganzen Sprüchen in Glückskeksen?', truth: 'bezahlte Autoren die sich für große Keksfabriken hunderte kurze positive Sprüche für die Zettel ausdenken', botLies: ['ein Übersetzungsbüro in San Francisco übersetzt nur 3000 Jahre alte chinesische Sprichwörter', 'die Fabriken drucken seit den 60ern immer dieselben 500 geschützten Sätze', 'jeder Mitarbeiter der Fabrik muss einmal im Monat zehn neue Sprüche abgeben'] }
     ];
+
 
     // =========================================================================
     // 2. KONFIGURATION & GLOBALER ZUSTAND (WSS / MQTT)
@@ -2110,19 +1511,105 @@
       return false;
     }
 
+        function injectNaturalTypo(text) {
+      const words = text.split(' ');
+      const candidates = [];
+      words.forEach((w, idx) => {
+        const clean = w.replace(/[^a-zA-ZäöüÄÖÜß]/g, '');
+        if (clean.length >= 5) candidates.push(idx);
+      });
+      if (candidates.length === 0) return text;
+      const wIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      const word = words[wIdx];
+      const roll = Math.random();
+
+      if (word.includes('ß') && roll < 0.6) {
+        words[wIdx] = word.replace('ß', 'ss');
+      } else if (word.includes('ie') && roll < 0.45) {
+        words[wIdx] = word.replace('ie', 'ei');
+      } else if (wIdx > 0 && /^[A-ZÄÖÜ]/.test(word) && roll < 0.55) {
+        words[wIdx] = word.charAt(0).toLowerCase() + word.slice(1);
+      } else {
+        const pos = 1 + Math.floor(Math.random() * Math.max(1, word.length - 3));
+        if (/[a-zäöü]/i.test(word[pos]) && /[a-zäöü]/i.test(word[pos + 1]) && word[pos] !== word[pos + 1]) {
+          words[wIdx] = word.slice(0, pos) + word[pos + 1] + word[pos] + word.slice(pos + 2);
+        }
+      }
+      return words.join(' ');
+    }
+
+    function disguiseTextForRound(rawText, humanLies) {
+      let text = String(rawText || '').trim();
+      if (!text) return text;
+
+      let periodRatio = 0.2;
+      let lowerStartRatio = 0.45;
+      if (humanLies.length > 0) {
+        const withPeriod = humanLies.filter(t => /[.!?]$/.test(t.trim())).length;
+        const lowerStart = humanLies.filter(t => /^[a-zäöü]/.test(t.trim())).length;
+        periodRatio = withPeriod / humanLies.length;
+        lowerStartRatio = lowerStart / humanLies.length;
+      }
+
+      // Punkt am Ende nur so oft wie bei echten Spielern
+      text = text.replace(/\.+$/, '');
+      if (Math.random() < periodRatio) text += '.';
+
+      // Groß-/Kleinschreibung am Satzanfang anpassen
+      text = Math.random() < lowerStartRatio
+        ? text.charAt(0).toLowerCase() + text.slice(1)
+        : text.charAt(0).toUpperCase() + text.slice(1);
+
+      // In ~45 % der Runden einen kleinen realistischen Flüchtigkeitsfehler einstreuen
+      if (Math.random() < 0.45) text = injectNaturalTypo(text);
+
+      // Gelegentlich ein Komma weglassen
+      if (text.includes(', ') && Math.random() < 0.5) text = text.replace(', ', ' ');
+
+      return text;
+    }
+
     function enterVotePhase() {
       if (!isAuthority() || !roomState || !roomState.game) return;
       const g = roomState.game;
       if (g.phase !== 'write') return;
 
+      const humanLies = roomState.players
+        .filter(p => !p.isBot && g.lies[p.id])
+        .map(p => g.lies[p.id]);
+
       const opts = [];
       opts.push({
         id: 'opt_truth',
-        text: g.prompt.truth,
+        text: disguiseTextForRound(g.prompt.truth, humanLies),
         isTruth: true,
         authorId: null,
         authorName: 'Echte Wahrheit'
       });
+
+      roomState.players.forEach(p => {
+        const lieText = g.lies[p.id];
+        if (lieText) {
+          const finalLie = p.isBot ? disguiseTextForRound(lieText, humanLies) : lieText;
+          opts.push({
+            id: 'opt_' + p.id,
+            text: finalLie,
+            isTruth: false,
+            authorId: p.id,
+            authorName: p.name
+          });
+        }
+      });
+
+      g.options = shuffleArray(opts);
+      g.votes = {};
+      g.phase = 'vote';
+      g.deadlineTs = 0;
+
+      addSystemChat('Alle Lügen sind da! Findet jetzt die echte Wahrheit.');
+      broadcastState();
+    }
+
 
       roomState.players.forEach(p => {
         const lieText = g.lies[p.id];
