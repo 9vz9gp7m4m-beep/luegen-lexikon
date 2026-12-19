@@ -1633,7 +1633,7 @@
       broadcastState();
     }
 
-    function handleSubmitVote(playerId, optionId) {
+      function handleSubmitVote(playerId, optionId) {
       if (!isAuthority() || !roomState || !roomState.game) return;
       const g = roomState.game;
       if (g.phase !== 'vote') return;
