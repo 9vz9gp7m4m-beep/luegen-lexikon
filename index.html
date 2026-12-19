@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lügen-Lexikon | Online Multiplayer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/mqtt/dist/mqtt.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #24133d 0%, #10091c 55%, #07040d 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-serif-book {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .parlor-surface {
+      background: radial-gradient(ellipse at 50% 35%, rgba(76, 29, 149, 0.35) 0%, rgba(24, 15, 42, 0.92) 65%, rgba(12, 7, 24, 0.98) 100%);
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.7), inset 0 0 0 1.5px rgba(245, 158, 11, 0.25), 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .parlor-frame {
+      background: linear-gradient(145deg, #2d1b3d 0%, #1a0f26 50%, #0f0817 100%);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(251, 191, 36, 0.25);
+    }
+    .option-card {
+      transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .option-card:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeInUp 0.3s ease-out both;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.6);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-100">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b0614]/85 border-b border-amber-500/20">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-fuchsia-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-fuchsia-500/25 shrink-0">
+          L
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-book text-lg sm:text-xl font-bold tracking-wide text-amber-100 leading-none truncate">Lügen-Lexikon</h1>
+          <p class="text-[11px] text-amber-400/75 hidden sm:block">Online Bluff- &amp; Wahrheits-Multiplayer</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="conn-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs font-medium text-slate-200">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
+          <span id="conn-text" class="hidden sm:inline">Bereit</span>
+        </div>
+
+        <button id="nav-code-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-mono-code font-bold transition" title="Raum-Code kopieren">
+          <span class="text-amber-400/70 hidden md:inline">CODE:</span>
+          <span id="nav-room-code">------</span>
+        </button>
+
+        <button id="btn-open-rules" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">
+          Regeln
+        </button>
+
+        <button id="btn-toggle-chat" class="hidden relative px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition">
+          Chat
+          <span id="chat-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+        </button>
+
+        <button id="btn-leave-room" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs sm:text-sm font-semibold transition">
+          Verlassen
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="space-y-8">
+      <div class="text-center max-w-3xl mx-auto space-y-3 pt-2">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wide uppercase">
+          60 Kuriose Begriffe &amp; Gesetze · Live Multiplayer
+        </div>
+        <h2 class="font-serif-book text-4xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-200 to-fuchsia-400 leading-tight">
+          Erfinde die beste Lüge.
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Ein echtes obskures Wort, Gesetz oder Ereignis erscheint. Alle tippen geheim eine möglichst seriöse Fake-Erklärung ein – danach wird die Wahrheit untergemischt. Wer durchschaut den Bluff, und wer legt den ganzen Tisch rein?
+        </p>
+      </div>
+
+      <div id="network-missing-banner" class="hidden max-w-2xl mx-auto bg-rose-950/80 border border-rose-500/40 rounded-2xl p-4 text-sm text-rose-200 text-center">
+        <strong>Online-Bibliothek konnte nicht geladen werden</strong> (keine Internetverbindung oder CDN blockiert). Nutze den <strong>Solo-Modus</strong> zum Testen.
+      </div>
+
+      <div class="max-w-md mx-auto bg-slate-900/75 border border-amber-500/25 rounded-2xl p-5 shadow-xl backdrop-blur">
+        <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-2">
+          Dein Spielername am Tisch
+        </label>
+        <input id="input-player-name" type="text" maxlength="18" placeholder="z. B. Lukas, Anna, BaronMünchhausen..."
+          class="w-full px-4 py-3 rounded-xl bg-[#090512] border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none text-white font-semibold placeholder-slate-500 transition" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        <div class="bg-gradient-to-b from-slate-900/90 to-[#0a0514] border border-amber-500/30 rounded-2xl p-6 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl font-black text-amber-300 mb-4">1</div>
+            <h3 class="text-xl font-bold text-white mb-2">Neuen Online-Raum erstellen</h3>
+            <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+              Eröffne als Host einen Online-Tisch über verschlüsselte WebSockets. Teile Code oder Link – Freunde treten aus jedem WLAN oder Mobilfunknetz sofort bei.
+            </p>
+          </div>
+          <button id="btn-create-room" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold shadow-lg shadow-amber-500/20 transition active:scale-[0.98] disabled:opacity-50">
+            Neuen Raum erstellen
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-b from-slate-900/90 to-[#0a0514] border border-emerald-500/30 rounded-2xl p-6 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl font-black text-emerald-300 mb-4">2</div>
+            <h3 class="text-xl font-bold text-white mb-2">Mit Code beitreten</h3>
+            <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+              Gib den 6-stelligen Raum-Code deines Hosts ein, um dich direkt mit dem Tisch zu verbinden.
+            </p>
+            <input id="input-room-code" type="text" maxlength="6" placeholder="E7P9XM"
+              class="w-full px-4 py-3 mb-4 rounded-xl bg-[#090512] border border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 outline-none text-center font-mono-code text-xl font-bold tracking-[0.25em] uppercase text-emerald-300 placeholder-slate-600 transition" />
+          </div>
+          <button id="btn-join-room" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold shadow-lg shadow-emerald-500/20 transition active:scale-[0.98] disabled:opacity-50">
+            Raum beitreten
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-b from-slate-900/90 to-[#0a0514] border border-fuchsia-500/30 rounded-2xl p-6 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-center text-xl font-black text-fuchsia-300 mb-4">3</div>
+            <h3 class="text-xl font-bold text-white mb-2">Solo-Modus gegen Bots</h3>
+            <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+              Teste das Spiel sofort alleine gegen kreative KI-Lügner, die zu jedem Begriff eigene plausibel klingende Fake-Antworten abgeben.
+            </p>
+          </div>
+          <button id="btn-solo-mode" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold shadow-lg shadow-fuchsia-500/20 transition active:scale-[0.98] disabled:opacity-50">
+            Solo-Testrunde starten
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 text-center">
+          <div class="text-amber-400 font-extrabold text-lg">60+</div>
+          <div class="text-xs text-slate-400">Echte Kuriositäten</div>
+        </div>
+        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 text-center">
+          <div class="text-emerald-400 font-extrabold text-lg">+2 Pkt.</div>
+          <div class="text-xs text-slate-400">Wahrheit entlarvt</div>
+        </div>
+        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 text-center">
+          <div class="text-fuchsia-400 font-extrabold text-lg">+3 Pkt.</div>
+          <div class="text-xs text-slate-400">Pro getäuschtem Freund</div>
+        </div>
+        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-3.5 text-center">
+          <div class="text-sky-400 font-extrabold text-lg">Bis 10 Spieler</div>
+          <div class="text-xs text-slate-400">Freunde &amp; KI-Bots</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LOBBY -->
+    <section id="view-lobby" class="hidden space-y-6">
+      <div class="parlor-surface border border-amber-500/35 rounded-3xl p-6 sm:p-8 text-center">
+        <p id="lobby-code-subtitle" class="text-xs uppercase tracking-[0.2em] text-amber-300/80 font-bold mb-2">
+          Raum-Code für deine Freunde
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-3">
+          <span id="lobby-room-code" class="font-mono-code text-4xl sm:text-5xl font-extrabold tracking-[0.22em] text-amber-200 drop-shadow">------</span>
+          <button id="btn-copy-code" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition active:scale-95">
+            Code kopieren
+          </button>
+          <button id="btn-copy-link" class="px-4 py-2.5 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-fuchsia-200 font-bold text-sm transition active:scale-95">
+            Einladungslink kopieren
+          </button>
+        </div>
+        <p id="lobby-host-note" class="text-xs sm:text-sm text-purple-100/75 max-w-xl mx-auto">
+          Lass dieses Fenster als Host geöffnet, während deine Freunde beitreten.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                Spieler am Tisch
+                <span id="lobby-player-count" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-mono-code">1/10</span>
+              </h3>
+              <button id="btn-add-bot" class="hidden px-3 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/35 text-fuchsia-300 text-xs font-bold transition">
+                + Bot hinzufügen
+              </button>
+            </div>
+            <div id="lobby-players-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800">
+            <button id="btn-start-game" class="hidden w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed">
+              Spiel starten (min. 2 Spieler)
+            </button>
+            <div id="lobby-guest-waiting" class="hidden text-center py-3 px-4 rounded-xl bg-slate-800/70 border border-slate-700 text-sm text-slate-300">
+              Warte darauf, dass der Host das Spiel startet...
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h3 class="text-lg font-bold text-white">Spiel-Einstellungen</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Rundenanzahl</label>
+                <select id="setting-rounds" class="w-full px-3 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm font-semibold text-white focus:border-amber-400 outline-none disabled:opacity-60">
+                  <option value="5">5 Runden (Kurz)</option>
+                  <option value="8" selected>8 Runden (Standard)</option>
+                  <option value="12">12 Runden (Lang)</option>
+                  <option value="15">15 Runden (Marathon)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Schreib-Zeitlimit</label>
+                <select id="setting-timer" class="w-full px-3 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm font-semibold text-white focus:border-amber-400 outline-none disabled:opacity-60">
+                  <option value="45">45 Sekunden</option>
+                  <option value="75" selected>75 Sekunden</option>
+                  <option value="120">120 Sekunden</option>
+                  <option value="0">Kein Zeitlimit</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1.5">Begriffs-Pool</label>
+                <div class="px-3 py-2.5 rounded-xl bg-purple-950/60 border border-purple-500/30 text-sm font-bold text-purple-200 flex items-center justify-between">
+                  <span>Verfügbar:</span>
+                  <span id="lobby-pool-count" class="font-mono-code">60</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kategorien auswählen</label>
+                <button id="btn-toggle-all-cats" class="hidden text-xs text-amber-400 hover:text-amber-300 font-semibold">Alle an/aus</button>
+              </div>
+              <div id="lobby-categories" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Custom Prompt Builder (Host only) -->
+          <div id="custom-prompt-box" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Eigenen Begriff / Fakt hinzufügen</h3>
+              <span id="custom-p-count" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">0 eigene</span>
+            </div>
+            <div class="space-y-2.5">
+              <input id="cp-term" type="text" maxlength="90" placeholder="Begriff oder Thema (z. B. „Bärendreck" oder „Insider-Witz der Gruppe")"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
+              <input id="cp-truth" type="text" maxlength="180" placeholder="Die echte Erklärung (z. B. Süddeutscher Begriff für Lakritz.)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#090512] border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
+            </div>
+            <button id="btn-add-custom-p" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition">
+              + Zum Spiel-Pool hinzufügen
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACTIVE GAME -->
+    <section id="view-game" class="hidden space-y-5">
+      <!-- Top Round Info Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="game-round-badge" class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
+            Runde 1 / 8
+          </span>
+          <span id="game-phase-badge" class="px-3 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-300 text-xs font-bold uppercase tracking-wider">
+            Lügen erfinden
+          </span>
+          <span id="game-cat-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-medium">
+            Kategorie
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="game-timer-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#090512] border border-amber-500/40 text-xs font-mono-code font-extrabold text-amber-300">
+            <span>Zeit:</span>
+            <span id="game-timer-val">75s</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#090512] border border-slate-700 text-xs">
+            <span class="text-slate-400">Deine Punkte:</span>
+            <span id="game-my-score" class="font-mono-code font-extrabold text-emerald-300">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Parlor Stage -->
+      <div class="parlor-frame p-2.5 sm:p-4 rounded-[2rem]">
+        <div class="parlor-surface rounded-[1.5rem] p-4 sm:p-6 md:p-8 space-y-6">
+
+          <!-- Prompt Card (Hidden in finished screen) -->
+          <div id="stage-prompt-header" class="text-center max-w-3xl mx-auto space-y-2">
+            <div id="stage-prompt-label" class="text-[11px] uppercase tracking-[0.22em] text-amber-300/80 font-bold">
+              Was verbirgt sich hinter diesem Begriff?
+            </div>
+            <h2 id="game-prompt-term" class="font-serif-book text-2xl sm:text-3xl md:text-4xl font-black text-white leading-snug">
+              Begriff wird geladen...
+            </h2>
+            <p id="game-prompt-sub" class="text-xs sm:text-sm text-purple-200/75"></p>
+          </div>
+
+          <!-- PHASE 1: WRITE LIE -->
+          <div id="phase-write-panel" class="hidden max-w-2xl mx-auto space-y-4">
+            <div id="write-form-wrap" class="bg-[#0b0616]/90 border border-amber-500/35 rounded-2xl p-4 sm:p-5 space-y-3">
+              <label for="input-lie" class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+                Deine überzeugende Fake-Erklärung
+              </label>
+              <textarea id="input-lie" rows="3" maxlength="180" placeholder="Schreibe eine Erklärung, die so echt klingt, dass deine Freunde darauf reinfallen..."
+                class="w-full px-4 py-3 rounded-xl bg-[#05030a] border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none text-white text-sm sm:text-base placeholder-slate-500 resize-none"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="lie-char-count" class="text-xs text-slate-400 font-mono-code">0 / 180 Zeichen</span>
+                <button id="btn-submit-lie" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition active:scale-95">
+                  Lüge geheim einloggen
+                </button>
+              </div>
+            </div>
+
+            <div id="write-submitted-box" class="hidden bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-5 text-center space-y-2">
+              <div class="text-emerald-300 font-extrabold text-base">Deine Lüge ist sicher eingeloggt!</div>
+              <p id="my-submitted-lie-preview" class="text-sm text-slate-200 italic"></p>
+              <p class="text-xs text-slate-400">Warte auf die anderen Spieler am Tisch...</p>
+            </div>
+
+            <div id="write-host-skip-wrap" class="hidden text-center">
+              <button id="btn-host-force-vote" class="px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
+                Abstimmung jetzt starten (Host)
+              </button>
+            </div>
+          </div>
+
+          <!-- PHASE 2: VOTE FOR TRUTH -->
+          <div id="phase-vote-panel" class="hidden max-w-4xl mx-auto space-y-4">
+            <p id="vote-instruction" class="text-center text-sm text-amber-200 font-semibold">
+              Welche Erklärung ist die echte Wahrheit? Tippe auf deinen Favoriten!
+            </p>
+            <div id="vote-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            <div id="vote-host-skip-wrap" class="hidden text-center pt-1">
+              <button id="btn-host-force-reveal" class="px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
+                Auflösung jetzt zeigen (Host)
+              </button>
+            </div>
+          </div>
+
+          <!-- PHASE 3: REVEAL & ROUND SCORES -->
+          <div id="phase-reveal-panel" class="hidden max-w-4xl mx-auto space-y-5">
+            <div id="reveal-options-list" class="space-y-3"></div>
+
+            <div class="bg-[#090512]/85 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-300">Zwischenstand nach Runde <span id="reveal-round-num">1</span></h3>
+                <span class="text-xs text-slate-400">+2 Wahrheit · +3 pro Getäuschtem</span>
+              </div>
+              <div id="reveal-scoreboard" class="space-y-2"></div>
+            </div>
+
+            <div id="reveal-host-controls" class="hidden flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button id="btn-next-round" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm shadow-xl transition active:scale-95">
+                Nächste Runde starten
+              </button>
+              <button id="btn-back-lobby-mid" class="px-4 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+                Zur Lobby
+              </button>
+            </div>
+            <div id="reveal-guest-wait" class="hidden text-center text-xs text-slate-400">
+              Warte auf den Host für die nächste Runde...
+            </div>
+          </div>
+
+          <!-- PHASE 4: FINAL PODIUM -->
+          <div id="phase-finished-panel" class="hidden max-w-3xl mx-auto text-center space-y-6">
+            <div class="space-y-2">
+              <div class="text-xs uppercase tracking-[0.25em] text-amber-300 font-bold">Spiel beendet · Siegerehrung</div>
+              <h2 id="final-winner-headline" class="font-serif-book text-3xl sm:text-5xl font-black text-amber-200">
+                Herzlichen Glückwunsch!
+              </h2>
+            </div>
+
+            <div id="final-awards-strip" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left"></div>
+            <div id="final-leaderboard" class="space-y-2.5 text-left"></div>
+
+            <div id="final-host-controls" class="hidden flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button id="btn-play-again" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm shadow-xl transition active:scale-95">
+                Neue Partie starten
+              </button>
+              <button id="btn-back-lobby-end" class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition">
+                Zur Lobby
+              </button>
+            </div>
+            <div id="final-guest-wait" class="hidden text-xs text-slate-400">
+              Warte darauf, dass der Host eine neue Partie startet...
+            </div>
+          </div>
+
+          <!-- Players Status Strip -->
+          <div id="game-players-strip" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-3 border-t border-white/10"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIVE CHAT DRAWER -->
+  <aside id="chat-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-[#0c0617] border-l border-amber-500/25 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="h-16 px-4 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="font-bold text-amber-100">Tisch-Chat</h3>
+      <button id="btn-close-chat" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">X</button>
+    </div>
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm"></div>
+    <form id="chat-form" class="p-3 border-t border-slate-800 flex gap-2">
+      <input id="chat-input" type="text" maxlength="160" placeholder="Nachricht an den Tisch..."
+        class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#05030a] border border-slate-700 focus:border-amber-400 outline-none text-sm text-white placeholder-slate-500" />
+      <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+        Senden
+      </button>
+    </form>
+  </aside>
+
+  <!-- RULES MODAL -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#120922] border border-amber-500/35 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-book text-2xl font-bold text-amber-200">Spielregeln: Lügen-Lexikon</h3>
+        <button id="btn-close-rules" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">X</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+        <p><strong class="text-amber-300">1. Die Lüge erfinden:</strong> In jeder Runde erscheint ein echtes, aber obskures Wort, ein verrücktes Gesetz oder ein kurioser Fakt. Alle Spieler tippen geheim eine möglichst seriöse, glaubwürdige Fake-Erklärung ein.</p>
+        <p><strong class="text-amber-300">2. Die Wahrheit suchen:</strong> Alle erfundenen Antworten werden zusammen mit der <em>echten Lösung</em> anonym gemischt und aufgedeckt. Jetzt stimmt jeder ab, welche Karte er für die Wahrheit hält (die eigene Lüge kann man nicht wählen).</p>
+        <p><strong class="text-amber-300">3. Punkte abräumen:</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-slate-200">
+          <li><strong class="text-emerald-300">+2 Punkte</strong>, wenn du die echte Wahrheit erkennst.</li>
+          <li><strong class="text-fuchsia-300">+3 Punkte</strong> für <strong>jeden Mitspieler</strong>, der auf deine erfundene Lüge hereinfällt!</li>
+        </ul>
+        <p><strong class="text-amber-300">4. Sieg:</strong> Wer nach allen Runden die meisten Punkte gesammelt hat, gewinnt das Goldene Lügen-Lexikon!</p>
+      </div>
+      <button id="btn-close-rules-ok" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+        Alles klar, los gehts!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BEGRIFFS-POOL (60 KURIOSE EINTRÄGE IN 4 KATEGORIEN + BOT-LÜGEN)
+    // =========================================================================
+    const CATEGORIES = [
+      'Seltene Wörter',
+      'Verrückte Gesetze',
+      'Kuriose Geschichte',
+      'Abgefahrene Berufe'
+    ];
+
+    const DEFAULT_PROMPTS = [
+      // ===================== SELTENE WÖRTER (15) =====================
+      {
+        cat: 'Seltene Wörter',
+        term: 'Bramarbas',
+        sub: 'Was bedeutet dieses alte deutsche Wort?',
+        truth: 'Ein lautstarker Aufschneider und prahlerischer Großsprecher.',
+        botLies: [
+          'Ein schweres hölzernes Rammgerät, das im Mittelalter zum Aufbrechen von Burgtoren diente.',
+          'Ein besonders tief gestimmtes Blechblasinstrument aus der österreichischen Militärmusik.',
+          'Ein alter Begriff für einen mürrischen Wirt, der Gäste nach Mitternacht vor die Tür setzt.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Kalfaktor',
+        sub: 'Was versteht man unter einem Kalfaktor?',
+        truth: 'Ein Gefängnisinsasse, der gegen kleine Vergünstigungen Haus- und Hilfsarbeiten übernimmt.',
+        botLies: [
+          'Ein historischer Rechenmeister, der auf Handelsmessen die Wechselkurse berechnete.',
+          'Ein spezielles Werkzeug zum Abdichten von Holzplanken an historischen Segelschiffen.',
+          'Ein Beamter im 19. Jahrhundert, der die Schornsteine öffentlicher Gebäude kontrollierte.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Flibustier',
+        sub: 'Wer oder was war ein Flibustier?',
+        truth: 'Ein historischer Seeräuber und Freibeuter in der Karibik des 17. Jahrhunderts.',
+        botLies: [
+          'Ein französischer Straßenkünstler, der im 18. Jahrhundert mit brennenden Fackeln jonglierte.',
+          'Ein extrem seltener Schmetterling, der nur in den Hochmooren der Alpen vorkommt.',
+          'Ein Abgeordneter, der durch stundenlange Reden eine Abstimmung im Parlament blockiert.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Quisquilien',
+        sub: 'Wofür steht der Begriff „Quisquilien"?',
+        truth: 'Völlig belanglose Kleinigkeiten, Nebensächlichkeiten oder wertloser Krimskrams.',
+        botLies: [
+          'Feine spiralförmige Metallspäne, die beim Drechseln von Uhrenzahnrädern entstehen.',
+          'Seltene Wasserpflanzen, die vor allem in tropischen Bergseen gedeihen.',
+          'Geheime Randnotizen, die Mönche im Mittelalter in den Ecken von Handschriften versteckten.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Rabulistik',
+        sub: 'Was bezeichnet man als Rabulistik?',
+        truth: 'Die Kunst der spitzfindigen Wortverdreherei, um eine unhaltbare Behauptung zu verteidigen.',
+        botLies: [
+          'Die historische Technik, wertvolle Bücher mit echtem Blattgold einzubinden.',
+          'Eine frühe Form der Kriminalistik, bei der Täter anhand ihrer Handschrift ermittelt wurden.',
+          'Die Lehre von der künstlichen Zucht besonders robuster Obstbäume in kalten Regionen.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Pfeffersack',
+        sub: 'Was war im Mittelalter ein „Pfeffersack"?',
+        truth: 'Ein spöttischer Spitzname für steinreiche Kaufleute und Patrizier.',
+        botLies: [
+          'Ein kleines Duftsäckchen, das Ärzte gegen die Pest unter ihrer Maske trugen.',
+          'Ein alter Zollbeamter, der an Stadttoren die Gewürzlieferungen abwiegen musste.',
+          'Ein derbes Strafgewicht, das Marktdiebe am Pranger um den Hals tragen mussten.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Muckefuck',
+        sub: 'Was genau ist „Muckefuck"?',
+        truth: 'Ein umgangssprachlicher Name für koffeinfreien Ersatzkaffee aus geröstetem Getreide oder Zichorien.',
+        botLies: [
+          'Ein klebriger Baumharz-Klebstoff, den Schuster früher für schwere Lederstiefel nutzten.',
+          'Ein altes norddeutsches Kartenspiel, bei dem man möglichst viele Stiche verlieren muss.',
+          'Ein zäher Morast auf Feldwegen nach wochenlangem Herbstregen.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Makulatur',
+        sub: 'Was bedeutet „Makulatur" ursprünglich?',
+        truth: 'Fehldrucke oder unbrauchbar gewordenes Altpapier aus der Druckerei.',
+        botLies: [
+          'Eine feine Verzierung aus kleinen Farbklecksen auf handgefertigtem Porzellan.',
+          'Die offizielle Schätzung des Wertes eines alten Gemäldes durch einen Kunstexperten.',
+          'Ein schützender Wachsüberzug, mit dem Landkarten früher wasserfest gemacht wurden.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Brimborium',
+        sub: 'Wann spricht man von einem „Brimborium"?',
+        truth: 'Bei übertriebenem, umständlichem Getue und unnötigem Aufwand um eine banale Sache.',
+        botLies: [
+          'Bei einem festlichen Umzug mit Blaskapelle zu Beginn einer neuen Weinlese.',
+          'Bei einem besonders verschnörkelten Kronleuchter aus böhmischem Kristallglas.',
+          'Bei einer seltenen chemischen Reaktion, die beim Mischen von Schwefel und Kupfer entsteht.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Kalamität',
+        sub: 'Was meint das gehobene Wort „Kalamität"?',
+        truth: 'Eine äußerst unangenehme, verfahrene Notlage oder ein plötzliches Missgeschick.',
+        botLies: [
+          'Eine besondere Ruhe und Gelassenheit, die man in gefährlichen Situationen bewahrt.',
+          'Ein feines Messgerät aus der Seefahrt zur Bestimmung der Windstärke.',
+          'Eine festliche Zeremonie bei der Ernennung neuer Universitätsprofessoren.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Trottoir',
+        sub: 'Was bezeichnete man früher als „Trottoir"?',
+        truth: 'Den Bürgersteig bzw. Gehweg neben einer Straße.',
+        botLies: [
+          'Eine überdachte Trainingsbahn, auf der Trabrennpferde im Winter bewegt wurden.',
+          'Ein kleines schmiedeeisernes Geländer vor französischen Balkontüren.',
+          'Die schmale Holzbrücke, über die Passagiere früher auf Dampfschiffe gelangten.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Pumpernickel (ursprünglich)',
+        sub: 'Was bedeutete das Wort „Pumpernickel" ursprünglich, bevor es zum Brot wurde?',
+        truth: 'Ein derbes Schimpfwort für einen groben, ungehobelten und oft pupsenden Menschen.',
+        botLies: [
+          'Ein kleiner Messinghammer, mit dem Bäcker prüften, ob ein Laib Brot durchgebacken war.',
+          'Der Name eines westfälischen Klosters, in dem das erste dunkle Roggenbrot gebacken wurde.',
+          'Ein schwerer Eisenriegel, mit dem man früher den Backofen luftdicht verschloss.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Schwadronieren',
+        sub: 'Was tut jemand, der „schwadroniert"?',
+        truth: 'Er redet wichtigtuend, endlos und ohne echte Substanz drauflos.',
+        botLies: [
+          'Er reitet mit einer Kavallerie-Einheit in enger Formation über freies Gelände.',
+          'Er streicht beim Fechten kunstvoll mit der Klinge durch die Luft, um den Gegner abzulenken.',
+          'Er sammelt auf Flohmärkten gezielt alte Uniformknöpfe und Orden.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Kinkerlitzchen',
+        sub: 'Was sind „Kinkerlitzchen"?',
+        truth: 'Wertloser Tand, unnötiger Zierrat oder lächerliche Ausflüchte.',
+        botLies: [
+          'Kleine knusprige Gebäckstückchen, die traditionell zu Silvester verschenkt wurden.',
+          'Winzige Glöckchen, die früher an den Spitzen von Narrenkappen angenäht waren.',
+          'Bunte Glassplitter, die in alten Kaleidoskopen für die Muster sorgen.'
+        ]
+      },
+      {
+        cat: 'Seltene Wörter',
+        term: 'Pappenheimer (Herkunft)',
+        sub: 'Woher stammt die Redewendung „Ich kenne meine Pappenheimer"?',
+        truth: 'Von den schwer gepanzerten Kürassieren eines berühmten Feldherrn im Dreißigjährigen Krieg.',
+        botLies: [
+          'Von einer berüchtigten Familie von Kartenspielern aus Süddeutschland im 18. Jahrhundert.',
+          'Von Buchbindern, die statt echtem Leder heimlich günstige Pappe für Bucheinbände nutzten.',
+          'Von den Bewohnern eines kleinen Dorfes, das für seine streitlustigen Nachbarn bekannt war.'
+        ]
+      },
+
+      // ===================== VERRÜCKTE GESETZE (15) =====================
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Das Schweizer Meerschweinchen-Gesetz',
+        sub: 'Was schreibt das Tierschutzgesetz in der Schweiz für Meerschweinchen vor?',
+        truth: 'Es ist gesetzlich verboten, nur ein einzelnes Meerschweinchen zu halten, da sie extrem soziale Tiere sind.',
+        botLies: [
+          'Meerschweinchen dürfen in Mietwohnungen nicht nach 22 Uhr in der Nähe offener Fenster stehen.',
+          'Wer mehr als vier Meerschweinchen hält, muss beim Kanton eine kleine Kleintiersteuer anmelden.',
+          'Jeder Käfig muss gesetzlich mindestens einmal pro Woche mit frischem Bergheu ausgelegt werden.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Großbritannien: „Salmon Act 1986"',
+        sub: 'Welche merkwürdige Formulierung steht in diesem echten britischen Gesetz?',
+        truth: 'Es ist offiziell strafbar, einen Lachs unter „verdächtigen Umständen" zu handhaben oder mit sich zu führen.',
+        botLies: [
+          'Jeder in der Themse gefangene Lachs über fünf Kilogramm muss zuerst dem Königshaus angeboten werden.',
+          'Es ist verboten, frischen Lachs nach Sonnenuntergang auf öffentlichen Marktplätzen laut anzupreisen.',
+          'Angler müssen beim Lachsfang eine rote Armbinde tragen, damit Flusswächter sie aus der Ferne erkennen.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Japan: Das „Metabo-Gesetz" (2008)',
+        sub: 'Wozu verpflichtet das sogenannte Metabo-Gesetz in Japan?',
+        truth: 'Arbeitgeber und Kommunen müssen jährlich den Taillenumfang von Menschen zwischen 40 und 74 Jahren messen.',
+        botLies: [
+          'Große Restaurants müssen bei jedem Gericht neben dem Preis auch die genaue Laufstrecke zum Abtrainieren drucken.',
+          'Büroangestellte haben ein gesetzliches Recht auf eine 15-minütige gemeinsame Gymnastikpause pro Arbeitstag.',
+          'Getränkeautomaten in der Nähe von Schulen dürfen nach 18 Uhr keine zuckerhaltigen Limonaden mehr ausgeben.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Frankreich: Verordnung von Châteauneuf-du-Pape (1954)',
+        sub: 'Was verbot der Bürgermeister dieses berühmten Weinorts per offiziellem Erlass?',
+        truth: 'Fliegenden Untertassen (UFOs) ist es strengstens untersagt, auf dem Gemeindegebiet zu landen oder es zu überfliegen.',
+        botLies: [
+          'Es ist verboten, während der Weinlese im Ortskern laute Rockmusik aus offenen Fenstern zu spielen.',
+          'Fremde Hunde dürfen die Weinberge nur betreten, wenn sie einen offiziellen Maulkorb aus Kork tragen.',
+          'Touristen dürfen keine leeren Weinflaschen aus dem Ort mitnehmen, ohne vorher das Etikett zu entwerten.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Deutschland: § 962 BGB (Bienen-Paragraph)',
+        sub: 'Welches außergewöhnliche Recht räumt dieser echte Paragraph im Bürgerlichen Gesetzbuch ein?',
+        truth: 'Ein Imker darf fremde Grundstücke betreten und sogar unbesetzte fremde Bienenstöcke öffnen, um seinen entflohenen Schwarm einzufangen.',
+        botLies: [
+          'Wer einen Bienenstock auf dem Balkon hält, muss den direkten Nachbarn jährlich mindestens ein Glas Honig abgeben.',
+          'Ein Grundstückseigentümer darf fremde Bienen auf seinen Blumen behalten, wenn der Imker sie nicht innerhalb von drei Stunden meldet.',
+          'Während der Apfelblüte dürfen Rasenmäher in der Nähe von Bienenstöcken erst ab 11 Uhr vormittags laufen.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Singapur: Das Kaugummi-Gesetz (seit 1992)',
+        sub: 'Wie streng regelt Singapur den Umgang mit Kaugummi?',
+        truth: 'Der Verkauf und die Einfuhr von Kaugummi sind streng verboten, außer für medizinische Zwecke auf Rezept.',
+        botLies: [
+          'Kaugummi darf im Supermarkt erst ab 21 Jahren und nur gegen Vorlage des Personalausweises gekauft werden.',
+          'Jede verkaufte Packung Kaugummi muss gesetzlich ein spezielles biologisch abbaubares Entsorgungspapier enthalten.',
+          'Das Kauen von Kaugummi ist nur in privaten Wohnungen erlaubt, nicht aber in U-Bahnen oder Einkaufszentren.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Griechenland: Das Akropolis-Verbot (2009)',
+        sub: 'Was ist auf der Akropolis und mehreren antiken Stätten in Griechenland offiziell verboten?',
+        truth: 'Das Tragen von spitzen High Heels, weil der hohe punktuelle Druck den jahrtausendealten Marmor beschädigt.',
+        botLies: [
+          'Das laute Pfeifen oder Singen in der Nähe der Tempelruinen, weil Vibrationen lockere Steine gefährden.',
+          'Das Mitführen von weißer Sonnencreme in Sprühflaschen, da der Sprühnebel die Säulen verfärbt.',
+          'Das Fotografieren mit Blitzlicht nach 17 Uhr, um die dort nistenden geschützten Eulen nicht zu stören.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Italien (Eraclea): Die Strand-Verordnung',
+        sub: 'Was wurde Urlaubern an den Stränden dieser norditalienischen Küstenstadt verboten?',
+        truth: 'Das Bauen von Sandburgen und Graben tiefer Löcher, da sie angeblich Rettungswege am Strand versperren.',
+        botLies: [
+          'Das Ausbreiten von Handtüchern, die breiter als 1,20 Meter sind, um Platz für alle Gäste zu sichern.',
+          'Das Tragen von lauten hölzernen Strand-Clogs auf der Promenade während der Mittagsruhe.',
+          'Das Vergraben von gekühlten Getränkedosen im feuchten Sand in der Nähe der Wasserlinie.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Thailand: Das Geldschein-Gesetz',
+        sub: 'Welche alltägliche Geste gilt in Thailand als schwere Straftat?',
+        truth: 'Absichtlich auf eine thailändische Banknote oder Münze zu treten, da darauf der König abgebildet ist.',
+        botLies: [
+          'Einen Geldschein beim Bezahlen zerknüllt oder mit der linken Hand über die Ladentheke zu schieben.',
+          'Mehr als fünf einzelne Münzen in der Hosentasche eines Tempels klimpern zu lassen.',
+          'Geldscheine als Lesezeichen in Büchern zu verwenden oder mit einer Büroklammer zusammenzuheften.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'USA (Gainesville, Georgia): Das Hähnchen-Gesetz',
+        sub: 'Was verbietet eine berühmte (scherzhafte) Stadtverordnung in der „Geflügel-Hauptstadt" der Welt?',
+        truth: 'Brathähnchen innerhalb der Stadtgrenzen mit Messer und Gabel statt mit den Fingern zu essen.',
+        botLies: [
+          'Ein Huhn nach Einbruch der Dunkelheit ohne beleuchtetes Halsband über eine Hauptstraße zu führen.',
+          'In Restaurants vegetarische Ersatzprodukte mit dem Wort „Chicken" auf der Speisekarte zu bewerben.',
+          'Mehr als drei Hähne pro Wohnblock zu halten, sofern sie nicht vor 7 Uhr im Stall bleiben.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Schweden: Die Tanzgenehmigung (bis 2023)',
+        sub: 'Wofür brauchten schwedische Bars und Restaurants fast 70 Jahre lang eine behördliche Lizenz?',
+        truth: 'Sobald Gäste in einem Lokal spontan zur Musik tanzten, war ohne teure Tanzgenehmigung ein Bußgeld fällig.',
+        botLies: [
+          'Wenn ein DJ nach Mitternacht mehr als drei englischsprachige Popsongs direkt hintereinander spielen wollte.',
+          'Für jede Tanzfläche, die weniger als zwei Meter Abstand zur Theke oder zu den Tischen hatte.',
+          'Wenn Gäste bei Hochzeiten nach 23 Uhr traditionelle Volkstänze auf Holzböden aufführen wollten.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Deutschland: § 307 StGB',
+        sub: 'Welches extrem drastische Delikt steht tatsächlich ausdrücklich im deutschen Strafgesetzbuch?',
+        truth: 'Das Herbeiführen einer Explosion durch Kernenergie (bestraft mit mindestens fünf Jahren Freiheitsstrafe).',
+        botLies: [
+          'Das unbefugte Errichten einer privaten Mautstelle auf öffentlichen Feld- und Waldwegen.',
+          'Das absichtliche Verändern der offiziellen Zeitzone an öffentlichen Kirchturmuhren.',
+          'Das Führen eines Heißluftballons im deutschen Luftraum ohne einen mitgeführten Kompass.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Samoa: Der große Verkehrstag 2009',
+        sub: 'Welches radikale Verkehrsgesetz setzte der Inselstaat Samoa buchstäblich über Nacht um?',
+        truth: 'Um Gebrauchtwagen aus Australien und Neuseeland leichter nutzen zu können, wechselte das gesamte Land von Rechts- auf Linksverkehr.',
+        botLies: [
+          'An jedem ersten Sonntag im Monat wurden alle Autos verboten und die Hauptstraßen nur für Fahrräder freigegeben.',
+          'Jedes neu zugelassene Auto durfte nur noch in hellen Farben lackiert sein, um in der Tropenhitze Klimaanlagen zu sparen.',
+          'Das Hupen im Straßenverkehr wurde komplett verboten und durch gesetzlich vorgeschriebene Handzeichen ersetzt.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Dänemark: Das strenge Namensgesetz',
+        sub: 'Welche Regel gilt in Dänemark bei der Wahl eines Vornamens für Neugeborene?',
+        truth: 'Eltern müssen den Namen aus einer staatlich genehmigten Liste wählen oder extra eine Sondererlaubnis beantragen.',
+        botLies: [
+          'Jedes Kind muss mindestens einen skandinavischen Zweitnamen tragen, falls der Rufname aus dem Ausland stammt.',
+          'Zwei Geschwister dürfen gesetzlich nicht mit demselben Anfangsbuchstaben benannt werden.',
+          'Der Vorname eines Kindes muss spätestens sieben Tage nach der Geburt im Standesamt eingetragen werden.'
+        ]
+      },
+      {
+        cat: 'Verrückte Gesetze',
+        term: 'Deutschland: Liegenbleiben auf der Autobahn',
+        sub: 'Warum kann ein komplett leerer Tank auf der deutschen Autobahn ein Bußgeld kosten?',
+        truth: 'Weil Benzinmangel als vermeidbar gilt und das Liegenbleiben rechtlich als verbotenes Halten auf der Autobahn gewertet wird.',
+        botLies: [
+          'Weil der Abschleppdienst bei leerem Tank automatisch die doppelte Umweltgebühr an die Polizei melden muss.',
+          'Weil man gesetzlich verpflichtet ist, auf der Autobahn jederzeit einen gefüllten 5-Liter-Reservekanister mitzuführen.',
+          'Weil liegengebliebene Fahrzeuge ohne Sprit nicht mehr den vorgeschriebenen Mindestabstand zum Standstreifen einhalten können.'
+        ]
+      },
+
+      // ===================== KURIOSE GESCHICHTE (15) =====================
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der „Große Emu-Krieg" (Australien, 1932)',
+        sub: 'Was passierte bei diesem echten historischen Ereignis in Westaustralien?',
+        truth: 'Die australische Armee zog mit Maschinengewehren gegen zehntausende Ernte fressende Emus ins Feld – und musste sich erfolglos zurückziehen.',
+        botLies: [
+          'Zwei australische Bundesstaaten stritten vor Gericht wochenlang um das exklusive Recht, den Emu auf ihrer Flagge abzubilden.',
+          'Ein schiffbrüchiger Frachter ließ hunderte Zucht-Emus frei, die daraufhin den Hafen von Perth drei Tage lang lahmlegten.',
+          'Australische Bauern blockierten mit über tausend Emus das Parlament, um höhere Subventionen für Weizen durchzusetzen.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Operation Acoustic Kitty (CIA, 1960er)',
+        sub: 'Was verbarg sich hinter diesem sündhaft teuren Geheimprojekt der CIA?',
+        truth: 'Der Versuch, echte Katzen mit eingepflanzten Mikrofonen und Antennen zu lebenden Abhörgeräten gegen sowjetische Diplomaten zu machen.',
+        botLies: [
+          'Ein geheimes Sonar-System für U-Boote, das künstliche Katzenlaute aussendete, um feindliche Horchposten zu verwirren.',
+          'Eine verdeckte Abhöranlage, die in tausenden Spielzeug-Plüschkatzen für Botschaftskinder versteckt wurde.',
+          'Ein Verschlüsselungs-Code des Kalten Krieges, bei dem jedes Wort durch den Namen einer Katzenrasse ersetzt wurde.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der Londoner Bier-Tsunami (1814)',
+        sub: 'Welche unglaubliche Katastrophe traf im Oktober 1814 ein Londoner Stadtviertel?',
+        truth: 'In einer Brauerei platzten riesige Holzfässer und ergossen eine über eine Million Liter große Flutwelle aus Porter-Bier durch die Straßen.',
+        botLies: [
+          'Ein schwerer Sturm ließ vier voll beladene Bier-Frachtkähne auf der Themse kentern und färbte den Fluss zwei Tage lang braun.',
+          'Nach einem Streik der Brauer öffneten wütende Arbeiter sämtliche Zapfhähne der Stadt gleichzeitig und überfluteten den Marktplatz.',
+          'Durch ein falsch angeschlossenes Wasserrohr lief einen ganzen Nachmittag lang frisches Bier aus den öffentlichen Straßenbrunnen.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der „Eimer-Krieg" (Italien, 1325)',
+        sub: 'Worum ging es bei diesem berüchtigten mittelalterlichen Konflikt zwischen Bologna und Modena?',
+        truth: 'Ein blutiger Krieg zwischen zwei verfeindeten Stadtstaaten, bei dem Soldaten aus Modena einen schlichten Holzeimer als stolze Trophäe raubten.',
+        botLies: [
+          'Ein Streit über das Wasserrecht am Po, bei dem sich beide Städte gegenseitig monatelang mit Wassereimern bewarfen.',
+          'Ein Aufstand der Brunnenbauer, die sich weigerten, für den Adel vergoldete Eimer ohne Bezahlung herzustellen.',
+          'Eine legendäre Belagerung, bei der die Verteidiger kochendes Olivenöl statt Wasser aus Eimern von den Mauern gossen.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Die Tanzwut von Straßburg (1518)',
+        sub: 'Welches rätselhafte Phänomen erschütterte im Sommer 1518 die Stadt Straßburg?',
+        truth: 'Hunderte Menschen begannen plötzlich ohne erkennbaren Grund wochenlang unkontrolliert durch die Straßen der Stadt zu tanzen.',
+        botLies: [
+          'Der Stadtrat verbot nach einem Skandal sämtliche Bälle, woraufhin die Bürger aus Protest sieben Tage lang auf den Dächern tanzten.',
+          'Eine fahrende Musikergruppe soll angeblich mit einem neuartigen Dudelsack alle Pferde der Stadt scheu gemacht haben.',
+          'Ein Wettstreit zwischen zwei Zünften um den schönsten Walzer eskalierte in eine dreitägige Massenschlägerei.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Liechtensteins Feldzug von 1866',
+        sub: 'Warum ist dieser letzte militärische Einsatz der Armee von Liechtenstein weltberühmt?',
+        truth: 'Sie schickten 80 Soldaten in den Krieg – und kehrten ohne Verluste mit 81 Männern zurück, weil sie unterwegs einen österreichischen Freund mitbrachten.',
+        botLies: [
+          'Die Soldaten verliefen sich im dichten Alpennebel und marschierten versehentlich einen ganzen Tag lang zurück in die eigene Hauptstadt.',
+          'Weil beide Seiten das Schießpulver vergessen hatten, einigten sich die Generäle stattdessen auf ein Schachturnier.',
+          'Die gesamte Armee reiste aus Kostengründen mit regulären Postkutschen an und kam zwei Tage nach Friedensschluss an.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Ketchup in den 1830er Jahren',
+        sub: 'Wie vermarktete der amerikanische Arzt John Cook Bennett damals Tomaten-Ketchup?',
+        truth: 'Er verkaufte Ketchup in Pillenform als medizinisches Wundermittel gegen Verdauungsprobleme und Gelbsucht.',
+        botLies: [
+          'Er empfahl Ketchup als wirksame Politur, um angelaufenes Silberbesteck und Kupferpfannen wieder glänzend zu machen.',
+          'Er ließ Seeleute täglich drei Löffel Ketchup trinken, weil er glaubte, die rote Farbe schütze vor Seekrankheit.',
+          'Er nutzte eingedickten Ketchup als günstige rote Tinte für offizielle Rezepte und Apotheken-Etiketten.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der Karotten-Mythos (Zweiter Weltkrieg)',
+        sub: 'Warum verbreitete sich damals plötzlich der Glaube, Karotten würden das Sehen im Dunkeln extrem verbessern?',
+        truth: 'Die britische Luftwaffe streute das Gerücht gezielt als Propaganda, um ihre geheime neue Radartechnik vor Deutschland zu verbergen.',
+        botLies: [
+          'Weil englische Bauern 1941 eine gewaltige Rekordernte eingefahren hatten und nicht wussten, wohin mit den Millionen Tonnen Karotten.',
+          'Weil ein bekannter Augenarzt in London versehentlich Vitamin A mit einem neuen Nachtsicht-Fernglas verwechselte.',
+          'Weil U-Boot-Besatzungen wegen Platzmangels fast ausschließlich getrocknete Karotten als Proviant an Bord hatten.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Bär Wojtek im Zweiten Weltkrieg',
+        sub: 'Welche außergewöhnliche Rolle spielte der syrische Braunbär „Wojtek"?',
+        truth: 'Er wurde offiziell als Soldat mit eigenem Soldbuch in die polnische Armee aufgenommen und trug im Gefecht schwere Artilleriegranaten.',
+        botLies: [
+          'Er floh aus einem Warschauer Zoo und bewachte über zwei Jahre lang heimlich einen wichtigen Vorratsbunker der Alliierten.',
+          'Er diente als offizielles Maskottchen auf einem britischen Zerstörer und warnte die Crew angeblich durch Brüllen vor Nebelbänken.',
+          'Er wurde von Partisanen trainiert, versteckte Nachrichtenkapseln in seinem Halsband durch die Berge zu schmuggeln.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der „Schweine-Krieg" (1859)',
+        sub: 'Was war das Besondere an diesem Grenzkonflikt zwischen den USA und Großbritannien?',
+        truth: 'Kriegsschiffe und hunderte Soldaten standen sich kampfbereit gegenüber – das einzige Opfer des gesamten Konflikts blieb ein erschossenes Hausschwein.',
+        botLies: [
+          'Zwei Farmer-Milizen tauschten statt Kugeln drei Wochen lang gestohlene Schweine als Geiseln an der kanadischen Grenze aus.',
+          'Ein britischer General weigerte sich anzugreifen, weil eine Herde Wildschweine nachts die gesamte Munition zertrampelt hatte.',
+          'Der Friedensvertrag wurde am Ende dadurch besiegelt, dass beide Länder gemeinsam ein gigantisches Spanferkel grillten.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Die „Geisterarmee" der USA (1944)',
+        sub: 'Mit welchen ungewöhnlichen Mitteln täuschte diese geheime US-Spezialeinheit die Gegenseite?',
+        truth: 'Künstler, Designer und Tontechniker bauten aufblasbare Gummipanzer auf und spielten über Riesenlautsprecher echte Panzergeräusche ab.',
+        botLies: [
+          'Soldaten schnallten sich verkehrt herum montierte Stiefel an, damit Späher im Schlamm die falsche Marschrichtung ablasen.',
+          'Sie ließen nachts tausende weiß beleuchtete Wetterballons steigen, um eine riesige Fallschirmjäger-Invasion vorzutäuschen.',
+          'Sie sendeten über gekaperte Radiosender stundenlang gefälschte Wetterberichte, um feindliche Flüge am Boden zu halten.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der Erfinder der Pringles-Dose (Fredric Baur)',
+        sub: 'Welchen skurrilen letzten Wunsch äußerte der Designer der legendären Chips-Röhre?',
+        truth: 'Er war so stolz auf seine Erfindung, dass ein Teil seiner Asche auf eigenen Wunsch in einer echten Pringles-Dose beigesetzt wurde.',
+        botLies: [
+          'Er verfügte testamentarisch, dass auf seinem Grabstein die exakte mathematische Formel der sattelförmigen Chips-Kurve eingraviert wird.',
+          'Er schenkte jedem seiner Enkelkinder zur Hochzeit exakt 100 leere Pringles-Dosen gefüllt mit Ein-Dollar-Münzen.',
+          'Er forderte lebenslang kostenlose Lieferungen, aber ausschließlich in der Sorte „Original", weil er Paprika nicht ausstehen konnte.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Der erste Computer-„Bug" (1947)',
+        sub: 'Wie wurde das Wort „Bug" für einen Computerfehler weltberühmt?',
+        truth: 'Ingenieure fanden eine echte tote Motte in einem Relais des Großrechners Mark II und klebten sie ins Logbuch.',
+        botLies: [
+          'Ein frustrierter Programmierer malte einen wütenden Käfer auf eine fehlerhafte Lochkarte, die den ganzen Rechner blockierte.',
+          'Der Spitzname des ersten Rechenzentrums in Harvard lautete „The Bug House", weil es in einem alten Holzschuppen stand.',
+          'Die frühen Rechenmaschinen gaben bei Abstürzen ein lautes Summen von sich, das genau wie ein Hornissenschwarm klang.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Das „Jahr ohne Sommer" (1816)',
+        sub: 'Was löste im Jahr 1816 Schnee im Juni und indirekt die Entstehung von „Frankenstein" aus?',
+        truth: 'Die gewaltige Aschewolke nach dem Ausbruch des indonesischen Vulkans Tambora verdunkelte weltweit den Himmel und ließ die Temperaturen abstürzen.',
+        botLies: [
+          'Eine extrem seltene Sonnenfinsternis-Serie sorgte wochenlang für kalte Winde über Nordeuropa und Nordamerika.',
+          'Ein riesiger Eisberg aus der Arktis blockierte angeblich Teile des Golfstroms und kühlte die Atlantikküsten drastisch ab.',
+          'Wissenschaftler hatten sich im Kalender verrechnet und feierten das Sommerhalbjahr in mehreren Ländern zwei Monate zu früh.'
+        ]
+      },
+      {
+        cat: 'Kuriose Geschichte',
+        term: 'Das kürzeste Telegramm der Literaturgeschichte',
+        sub: 'Wie erkundigte sich Schriftsteller Victor Hugo 1862 nach den Verkaufszahlen von „Les Misérables"?',
+        truth: 'Er schickte seinem Verleger nur ein einziges „?" – und bekam als Antwort einfach ein „!" zurück.',
+        botLies: [
+          'Er schickte nur das Wort „Brot?" als Code für Geld – und der Verleger antwortete mit „Champagner!".',
+          'Er schickte lediglich die Zahl „0?" – und erhielt am nächsten Tag die Antwort „100000!".',
+          'Er telegrafierte nur „Gut?" – und sein Verleger antwortete knapp mit „Ausverkauft".'
+        ]
+      },
+
+      // ===================== ABGEFAHRENE BERUFE (15) =====================
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Oshiya (Japan)',
+        sub: 'Was ist die tägliche Aufgabe eines „Oshiya" in Tokio?',
+        truth: 'Professionelle „Schieber" mit weißen Handschuhen, die zur Rushhour Fahrgäste sanft in völlig überfüllte U-Bahnen drücken.',
+        botLies: [
+          'Spezialisierte Nachtwächter in Kapselhotels, die leise schnarchende Gäste sanft auf die Seite drehen.',
+          'Traditionelle Tee-Meister, die in Schnellzügen auf Knopfdruck frischen Matcha direkt am Sitzplatz aufschäumen.',
+          'Straßenlotsen an der Shibuya-Kreuzung, die mit Leuchtstäben verlorene Touristen in die richtige Richtung winken.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Knocker-Upper (Historisches Großbritannien)',
+        sub: 'Wofür bezahlten Fabrikarbeiter im 19. Jahrhundert einen „Knocker-Upper"?',
+        truth: 'Als menschliche Wecker klopften sie morgens mit langen Bambusstöcken oder Erbsenrohren an die Schlafzimmerfenster, damit niemand verschlief.',
+        botLies: [
+          'Als Türsteher vor Kohleminen, die mit Holzhämmern gegen die Stützbalken klopften, um morsches Holz zu erkennen.',
+          'Als bezahlte Stimmungsmacher im Theater, die bei langweiligen Stücken kräftig mit Stöcken auf den Boden klopften.',
+          'Als Postboten der Nachtschicht, die wichtige Telegramme lautstark an hölzerne Haustüren hämmerten.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Golfball-Taucher',
+        sub: 'Womit verdienen professionelle Golfball-Taucher teilweise erstaunlich viel Geld?',
+        truth: 'Sie tauchen in trüben Wasserhindernissen auf großen Golfplätzen nach tausenden versenkten Golfbällen und verkaufen sie wieder.',
+        botLies: [
+          'Sie reinigen unter Wasser die komplizierten Bewässerungsdüsen, die auf Luxus-Golfplätzen unter Seen verlegt sind.',
+          'Sie prüfen in speziellen Wassertanks den Auftrieb und die Aerodynamik neuer Profi-Golfbälle.',
+          'Sie entfernen auf schottischen Küstenplätzen nach Stürmen angespülte Algen aus den Wassergräben.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Foley Artist',
+        sub: 'Was machen sogenannte „Foley Artists" in der Film- und Serienbranche?',
+        truth: 'Sie erzeugen im Tonstudio mit Alltagsgegenständen wie Sellerie oder Kokosnüssen realistische Geräusche wie Schritte oder brechende Knochen.',
+        botLies: [
+          'Sie bekleben spiegelnde Glasflächen und Bildschirme an Filmsets mit Spezialfolien, damit man die Kamera nicht sieht.',
+          'Sie gestalten handgemalte Fantasie-Landkarten und mittelalterliche Urkunden als Requisiten für Fantasy-Filme.',
+          'Sie bügeln und altern Kostüme künstlich mit Sandpapier, damit neue Kleidung wie jahrelang getragen aussieht.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Eisberg-Schlepper (Nordatlantik)',
+        sub: 'Was ist der extrem gefährliche Job von Eisberg-Schleppern vor der Küste Kanadas?',
+        truth: 'Spezialisierte Schiffsteams legen gewaltige Seile um treibende Eisberge und ziehen sie auf einen anderen Kurs, damit sie keine Bohrinseln rammen.',
+        botLies: [
+          'Sie schneiden große Blöcke aus Gletschereis ab und liefern sie gekühlt an Luxusbars in New York und Tokio.',
+          'Sie markieren riesige Eisberge mit riesigen orangefarbenen Farbkanonen, damit Frachter sie im Nebel besser sehen.',
+          'Sie verankern Forschungsstationen mit schweren Stahlketten direkt an flachen Tafeleisbergen.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Kükensexer',
+        sub: 'Worin besteht die extrem gut bezahlte Spezialfähigkeit eines Kükensexers?',
+        truth: 'Sie erkennen in Geflügelbrütereien in Sekundenbruchteilen mit hoher Trefferquote das Geschlecht frisch geschlüpfter Küken.',
+        botLies: [
+          'Sie sortieren in Großbäckereien Eier nach Größe, Schalendicke und Dotterfarbe unter speziellen UV-Lampen.',
+          'Sie sind Experten für historische Brutmaschinen, die die exakte Luftfeuchtigkeit auf Zehntelprozent einstellen.',
+          'Sie züchten besonders seltene Zierhühner für internationale Geflügelausstellungen und Museen.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Achselhöhlen-Riecher',
+        sub: 'Warum stellen große Kosmetikkonzerne professionelle Achselhöhlen-Riecher an?',
+        truth: 'Sie schnuppern im Labor an den Achseln von Testpersonen, um die Wirksamkeit neuer Deodorants wissenschaftlich zu bewerten.',
+        botLies: [
+          'Sie testen in Sportbekleidungsfabriken, ob neue Funktionsshirts auch nach zehn Waschgängen geruchsneutral bleiben.',
+          'Sie prüfen Parfüm-Rohstoffe auf allergische Hautreaktionen, indem sie feine Duftproben auf Textilien bewerten.',
+          'Sie arbeiten in historischen Textilmuseen, um alte Uniformen anhand ihres Geruchs korrekt zu konservieren.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Entschuldigungs-Agent (Japan)',
+        sub: 'Was macht eine japanische „Entschuldigungs-Agentur" gegen Honorar?',
+        truth: 'Man engagiert professionelle Dienstleister, die sich stellvertretend oder begleitend formvollendet bei Chefs, Kunden oder Partnern entschuldigen.',
+        botLies: [
+          'Sie schreiben handkalligrafierte Entschuldigungsbriefe für Politiker, die einen öffentlichen Skandal überstehen müssen.',
+          'Sie schulen Manager in dreitägigen Seminaren, wie tief man sich vor laufenden Fernsehkameras verbeugen muss.',
+          'Sie überbringen unangenehme Kündigungen in Firmen, damit Vorgesetzte das Gespräch nicht selbst führen müssen.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Schlangenmelker',
+        sub: 'Warum setzen sich Schlangenmelker täglich tödlicher Gefahr aus?',
+        truth: 'Sie entnehmen hochgiftigen Schlangen im Labor vorsichtig reines Gift, damit daraus lebensrettende Gegengifte hergestellt werden können.',
+        botLies: [
+          'Sie massieren träge Riesenschlangen in großen Zoos, damit die Tiere nach langen Winterpausen wieder fressen.',
+          'Sie gewinnen aus Schlangenhäuten feine Öle, die in traditionellen asiatischen Musikinstrumenten verwendet werden.',
+          'Sie testen neue bissfeste Spezialhandschuhe für Feuerwehrleute und Wildhüter unter realen Bedingungen.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Professioneller Schlangesteher',
+        sub: 'Wofür engagieren Menschen in Großstädten wie New York oder London einen „Line Sitter"?',
+        truth: 'Die Dienstleister stellen sich gegen Stundenlohn stundenlang für Kunden vor Behörden, gehypten Restaurants oder Produkt-Launches an.',
+        botLies: [
+          'Sie organisieren bei großen Konzerten die Absperrbänder und schlichten Streitigkeiten zwischen ungeduldigen Fans.',
+          'Sie messen für Städte und Flughäfen mit Stoppuhren die durchschnittliche Wartezeit an Sicherheitskontrollen.',
+          'Sie füllen als bezahlte Statisten die Warteschlangen vor neu eröffneten Clubs, damit der Laden begehrt wirkt.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Bett-Wärmer (Luxushotels)',
+        sub: 'Was war der skurrile Service, den eine britische Hotelkette testweise anbot?',
+        truth: 'Mitarbeiter in speziellen sauberen Ganzkörper-Wärmeanzügen legten sich kurz vor Ankunft der Gäste für fünf Minuten ins Bett, um die Matratze vorzuwärmen.',
+        botLies: [
+          'Mitarbeiter bügelten vor jedem Check-in sämtliche Bettlaken direkt auf der Matratze mit heißen Kupferpfannen warm.',
+          'Spezielle Techniker stellten für jeden Gast die individuelle Lufttemperatur unter der Bettdecke über versteckte Schläuche ein.',
+          'Hotelpagen tauschten jede Nacht um Punkt 22 Uhr kalte Kopfkissen gegen frisch aus dem Wärmeschrank geholte Kissen aus.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Tierfutter-Verkoster',
+        sub: 'Was gehört tatsächlich zum Arbeitsalltag eines professionellen Tierfutter-Verkosters?',
+        truth: 'Lebensmitteltechniker probieren Hunde- und Katzenfutter auf Geschmack, Geruch und Konsistenz, bevor es in den Supermarkt kommt.',
+        botLies: [
+          'Sie beobachten in großen Tierheimen per Kamera, welche neuen Futtersorten von Hunden zuerst gefressen werden.',
+          'Sie wiegen in Chemielaboren den genauen Vitamingehalt ab, dürfen das Futter aber aus Hygienegründen niemals berühren.',
+          'Sie kochen in exklusiven Tierhotels frische Menüs nach den Rezepten der Tierbesitzer nach.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Farbtrocknungs-Beobachter',
+        sub: 'Gibt es wirklich Menschen, die beruflich „Farbe beim Trocknen zusehen"?',
+        truth: 'Ja: Laboranten bei Lackherstellern messen und beobachten exakt, wie schnell Farben trocknen und wie sich Oberfläche und Farbton dabei verändern.',
+        botLies: [
+          'Ja: In alten Museen überwachen Restauratoren rund um die Uhr frisch gestrichene Säle, damit kein Besucher an die Wand lehnt.',
+          'Ja: In Autofabriken prüfen Mitarbeiter mit Wärmekameras, ob der Lack in der prallen Sonne Blasen wirft.',
+          'Ja: Bei Filmproduktionen sitzen Praktikanten neben frisch bemalten Kulissen, um sofort Staubkörner wegzupusten.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Professionelle Trauergäste',
+        sub: 'Was ist die Aufgabe von bezahlten Trauergästen, die es in mehreren Kulturen gibt?',
+        truth: 'Sie werden für Beerdigungen gebucht, um laut zu weinen und zu trauern, damit der Verstorbene ein würdevolles und gut besuchtes Geleit erhält.',
+        botLies: [
+          'Sie begleiten einsame ältere Menschen bei Friedhofsbesuchen und lesen dort Gedichte an den Familiengräbern vor.',
+          'Sie organisieren die perfekte Sitzordnung in Trauerhallen, damit zerstrittene Familienzweige nicht nebeneinander sitzen.',
+          'Sie verfassen für Nachrufe in Lokalzeitungen besonders poetische Lebensläufe innerhalb weniger Stunden.'
+        ]
+      },
+      {
+        cat: 'Abgefahrene Berufe',
+        term: 'Glückskeks-Texter',
+        sub: 'Wer steckt hinter den hunderten kleinen Weissagungen in asiatischen Restaurants?',
+        truth: 'Bezahlte Autoren erfinden für große Keksfabriken hunderte kurze, optimistische Sprüche und Lebensweisheiten für die kleinen Papierzettel.',
+        botLies: [
+          'Ein spezielles Übersetzungsbüro in San Francisco übersetzt ausschließlich 3.000 Jahre alte chinesische Sprichwörter.',
+          'Die Fabriken drucken seit den 1960er Jahren per Gesetz immer dieselben 500 geschützten Standard-Sätze.',
+          'Jeder Mitarbeiter einer Keksfabrik muss einmal im Monat zehn neue Zettel-Sprüche für die Produktion einreichen.'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. KONFIGURATION & GLOBALER ZUSTAND (WSS / MQTT)
+    // =========================================================================
+    const BOT_NAMES = ['Baroness Mia', 'Lügen-Lukas', 'Faker-Ben', 'Bluff-Zoe', 'Dr. Schwindel', 'Münchhausen-Max', 'Trickster-Tom', 'Fuchs-Lea'];
+    const MQTT_TOPIC_PREFIX = 'luegenlexikon_ws_v1';
+    const MQTT_BROKERS = [
+      { prefix: 'E', name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt', timeoutMs: 6500 },
+      { prefix: 'H', name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt', timeoutMs: 8500 }
+    ];
+
+    let appMode = 'idle'; // idle | ws-host | ws-client | solo
+    let mqttClient = null;
+    let activeBroker = null;
+    const connectedClientIds = new Set();
+    const clientLastSeen = new Map();
+    const processedMsgIds = new Set();
+
+    const myPlayerId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    let myPlayerName = '';
+    let roomCode = '';
+    let roomState = null;
+    let stateSeq = 0;
+    let lastReceivedSeq = 0;
+
+    let heartbeatInterval = null;
+    let joinTimeoutId = null;
+    let botTimer = null;
+    let phaseTickInterval = null;
+    let lastChatCount = 0;
+    let unreadChatCount = 0;
+    let isChatOpen = false;
+    let lastRenderedRoundKey = '';
+
+    const textDecoder = new TextDecoder();
+
+    // =========================================================================
+    // 3. HILFSFUNKTIONEN
+    // =========================================================================
+    function generateRoomCode(brokerPrefix = 'E') {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = brokerPrefix;
+      for (let i = 0; i < 5; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function createMsgId() {
+      return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function rememberMsgId(msgId) {
+      if (!msgId) return true;
+      if (processedMsgIds.has(msgId)) return false;
+      processedMsgIds.add(msgId);
+      if (processedMsgIds.size > 400) {
+        const oldest = processedMsgIds.values().next().value;
+        processedMsgIds.delete(oldest);
+      }
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
+        info: 'bg-slate-900/95 border-amber-400/50 text-amber-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${label} kopiert!`, 'success');
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(ok ? `${label} kopiert!` : `${label}: ${text}`, ok ? 'success' : 'info');
+    }
+
+    function showView(viewId) {
+      ['view-home', 'view-lobby', 'view-game'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      const inRoom = viewId !== 'view-home';
+      document.getElementById('nav-code-pill').classList.toggle('hidden', !inRoom || appMode === 'solo');
+      document.getElementById('nav-code-pill').classList.toggle('flex', inRoom && appMode !== 'solo');
+      document.getElementById('btn-toggle-chat').classList.toggle('hidden', !inRoom);
+      document.getElementById('btn-leave-room').classList.toggle('hidden', !inRoom);
+    }
+
+    function setConnectionBadge(status) {
+      const dot = document.getElementById('conn-dot');
+      const text = document.getElementById('conn-text');
+      const map = {
+        idle: ['bg-slate-400', 'Bereit'],
+        connecting: ['bg-amber-400 animate-pulse', 'Verbinde...'],
+        reconnecting: ['bg-amber-400 animate-pulse', 'Verbinde neu...'],
+        host: ['bg-emerald-400', 'Online (Host)'],
+        client: ['bg-emerald-400', 'Online'],
+        solo: ['bg-fuchsia-400', 'Solo-Modus']
+      };
+      const [cls, label] = map[status] || map.idle;
+      dot.className = `w-2 h-2 rounded-full inline-block ${cls}`;
+      text.textContent = label;
+    }
+
+    function setHomeButtonsDisabled(disabled) {
+      document.getElementById('btn-create-room').disabled = disabled;
+      document.getElementById('btn-join-room').disabled = disabled;
+      document.getElementById('btn-solo-mode').disabled = disabled;
+    }
+
+    function getFilteredPromptPool(state) {
+      const selectedCats = state?.settings?.categories || CATEGORIES;
+      const customPs = state?.customPrompts || [];
+      const basePool = DEFAULT_PROMPTS.filter(p => selectedCats.includes(p.cat));
+      return [...customPs, ...basePool];
+    }
+
+    function createInitialRoomState(code, hostId, hostName) {
+      return {
+        roomCode: code,
+        hostId,
+        status: 'lobby', // lobby | playing
+        roundNumber: 0,
+        settings: {
+          totalRounds: 8,
+          writeSeconds: 75,
+          categories: [...CATEGORIES]
+        },
+        customPrompts: [],
+        usedPromptTerms: [],
+        players: [
+          {
+            id: hostId,
+            name: hostName,
+            isBot: false,
+            score: 0,
+            lastDelta: 0,
+            truthsFound: 0,
+            playersFooled: 0
+          }
+        ],
+        game: null,
+        chat: [
+          {
+            id: 'sys_welcome',
+            system: true,
+            sender: 'Spielleitung',
+            text: `Willkommen beim Lügen-Lexikon (Raum ${code})!`,
+            ts: Date.now()
+          }
+        ]
+      };
+    }
+
+    // Verhindert Cheating über DevTools: Wahrheit & Autoren werden erst im Reveal mitgesendet
+    function sanitizeStateForPlayer(state, viewerId) {
+      if (!state) return null;
+      let sanitizedGame = null;
+      if (state.game) {
+        const g = state.game;
+        const isRevealOrEnd = g.phase === 'reveal' || g.phase === 'finished';
+
+        const sanitizedOptions = (g.options || []).map(opt => {
+          if (isRevealOrEnd) return opt;
+          return {
+            id: opt.id,
+            text: opt.text,
+            isMine: opt.authorId === viewerId
+          };
+        });
+
+        sanitizedGame = {
+          phase: g.phase,
+          prompt: g.prompt ? {
+            cat: g.prompt.cat,
+            term: g.prompt.term,
+            sub: g.prompt.sub,
+            truth: isRevealOrEnd ? g.prompt.truth : null
+          } : null,
+          deadlineTs: g.deadlineTs || 0,
+          submittedIds: Object.keys(g.lies || {}),
+          myLie: g.lies ? (g.lies[viewerId] || null) : null,
+          votedIds: Object.keys(g.votes || {}),
+          myVote: g.votes ? (g.votes[viewerId] || null) : null,
+          votes: isRevealOrEnd ? g.votes : {},
+          options: sanitizedOptions,
+          roundDeltas: isRevealOrEnd ? (g.roundDeltas || {}) : {}
+        };
+      }
+
+      return {
+        ...state,
+        usedPromptTerms: [],
+        game: sanitizedGame
+      };
+    }
+
+    // =========================================================================
+    // 4. WEBSOCKET / MQTT NETZWERK-LAYER
+    // =========================================================================
+    function topicToHost(code) { return `${MQTT_TOPIC_PREFIX}/${code}/to-host`; }
+    function topicToClient(code, playerId) { return `${MQTT_TOPIC_PREFIX}/${code}/to-client/${playerId}`; }
+    function topicRoomEvents(code) { return `${MQTT_TOPIC_PREFIX}/${code}/events`; }
+
+    function publishJson(topic, payloadObj, qos = 1) {
+      if (!mqttClient || !mqttClient.connected) return false;
+      try {
+        mqttClient.publish(topic, JSON.stringify(payloadObj), { qos, retain: false });
+        return true;
+      } catch (e) {
+        console.error('MQTT publish error:', e);
+        return false;
+      }
+    }
+
+    function decodeMqttPayload(payload) {
+      try {
+        const str = typeof payload === 'string' ? payload : textDecoder.decode(payload);
+        return JSON.parse(str);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function connectMqttBroker(broker, clientId, willConfig) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const client = mqtt.connect(broker.url, {
+          clientId,
+          clean: true,
+          keepalive: 25,
+          connectTimeout: broker.timeoutMs,
+          reconnectPeriod: 2500,
+          protocolVersion: 4,
+          will: willConfig
+        });
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            try { client.end(true); } catch (e) {}
+            reject(new Error(`Timeout bei ${broker.name}`));
+          }
+        }, broker.timeoutMs);
+
+        client.once('connect', () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(client);
+          }
+        });
+
+        client.on('error', (err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            try { client.end(true); } catch (e) {}
+            reject(err || new Error(`Fehler bei ${broker.name}`));
+          }
+        });
+      });
+    }
+
+    function sendStateToPlayer(playerId) {
+      if (appMode !== 'ws-host' || !roomState || !mqttClient || !mqttClient.connected) return;
+      publishJson(topicToClient(roomCode, playerId), {
+        type: 'STATE_UPDATE',
+        seq: stateSeq,
+        state: sanitizeStateForPlayer(roomState, playerId)
+      }, 1);
+    }
+
+    function broadcastState() {
+      if (!roomState) return;
+      stateSeq++;
+      if (appMode === 'ws-host' && mqttClient && mqttClient.connected) {
+        const recipients = new Set(connectedClientIds);
+        (roomState.players || []).forEach(p => {
+          if (!p.isBot && p.id !== myPlayerId) recipients.add(p.id);
+        });
+        recipients.forEach(pid => sendStateToPlayer(pid));
+      }
+      renderApp();
+      scheduleBotActions();
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      heartbeatInterval = setInterval(() => {
+        if (appMode === 'ws-client' && mqttClient && mqttClient.connected && roomCode) {
+          publishJson(topicToHost(roomCode), { type: 'PING', playerId: myPlayerId, ts: Date.now() }, 0);
+        } else if (appMode === 'ws-host' && roomState) {
+          const now = Date.now();
+          clientLastSeen.forEach((lastTs, pid) => {
+            if (now - lastTs > 65000) {
+              clientLastSeen.delete(pid);
+              connectedClientIds.delete(pid);
+              handlePlayerLeave(pid);
+            }
+          });
+        }
+      }, 15000);
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatInterval) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
+      }
+    }
+
+    function startLocalTimerLoop() {
+      if (phaseTickInterval) clearInterval(phaseTickInterval);
+      phaseTickInterval = setInterval(() => {
+        if (!roomState || roomState.status !== 'playing' || !roomState.game) return;
+        const g = roomState.game;
+        if (g.phase === 'write' && g.deadlineTs > 0) {
+          const rem = Math.max(0, Math.ceil((g.deadlineTs - Date.now()) / 1000));
+          const valEl = document.getElementById('game-timer-val');
+          if (valEl) valEl.textContent = `${rem}s`;
+          if (rem === 0 && isAuthority()) {
+            enterVotePhase();
+          }
+        }
+      }, 500);
+    }
+
+    async function createOnlineRoom() {
+      if (typeof mqtt === 'undefined') {
+        showToast('Online-Bibliothek nicht verfügbar. Nutze den Solo-Modus.', 'error');
+        return;
+      }
+      myPlayerName = document.getElementById('input-player-name').value.trim() || 'Host';
+      setHomeButtonsDisabled(true);
+      setConnectionBadge('connecting');
+      cleanupNetwork();
+
+      let connectedClient = null;
+      let chosenBroker = null;
+      let candidateCode = '';
+
+      for (const broker of MQTT_BROKERS) {
+        candidateCode = generateRoomCode(broker.prefix);
+        const clientId = 'll_h_' + candidateCode + '_' + Math.random().toString(36).slice(2, 8);
+        const willConfig = {
+          topic: topicRoomEvents(candidateCode),
+          payload: JSON.stringify({ type: 'HOST_CLOSED' }),
+          qos: 1,
+          retain: false
+        };
+        try {
+          connectedClient = await connectMqttBroker(broker, clientId, willConfig);
+          chosenBroker = broker;
+          break;
+        } catch (err) {
+          console.warn(`Broker ${broker.name} fehlgeschlagen, wechsle...`, err);
+        }
+      }
+
+      if (!connectedClient || !chosenBroker) {
+        setHomeButtonsDisabled(false);
+        setConnectionBadge('idle');
+        showToast('Keine Verbindung zu den Online-Servern möglich.', 'error');
+        return;
+      }
+
+      mqttClient = connectedClient;
+      activeBroker = chosenBroker;
+      appMode = 'ws-host';
+      roomCode = candidateCode;
+      stateSeq = 0;
+      lastReceivedSeq = 0;
+      connectedClientIds.clear();
+      clientLastSeen.clear();
+      processedMsgIds.clear();
+
+      roomState = createInitialRoomState(roomCode, myPlayerId, myPlayerName);
+
+      mqttClient.subscribe(topicToHost(roomCode), { qos: 1 });
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== topicToHost(roomCode)) return;
+        const msg = decodeMqttPayload(payload);
+        if (!msg || typeof msg !== 'object') return;
+        handleHostIncomingMessage(msg);
+      });
+      mqttClient.on('reconnect', () => {
+        if (appMode === 'ws-host') setConnectionBadge('reconnecting');
+      });
+      mqttClient.on('connect', () => {
+        if (appMode === 'ws-host') {
+          setConnectionBadge('host');
+          mqttClient.subscribe(topicToHost(roomCode), { qos: 1 });
+          broadcastState();
+        }
+      });
+
+      document.getElementById('nav-room-code').textContent = roomCode;
+      document.getElementById('lobby-room-code').textContent = roomCode;
+      document.getElementById('lobby-code-subtitle').textContent = 'Raum-Code für deine Freunde';
+      document.getElementById('lobby-host-note').textContent = 'Lass dieses Fenster als Host geöffnet, während deine Freunde per Code oder Link beitreten.';
+      document.getElementById('btn-copy-link').classList.remove('hidden');
+
+      setHomeButtonsDisabled(false);
+      setConnectionBadge('host');
+      startHeartbeat();
+      startLocalTimerLoop();
+      broadcastState();
+      showToast(`Online-Raum ${roomCode} erstellt!`, 'success');
+    }
+
+    function handleHostIncomingMessage(msg) {
+      if (!roomState || appMode !== 'ws-host') return;
+      const playerId = msg.playerId;
+      if (!playerId || playerId === myPlayerId) return;
+
+      if (msg.type === 'PING') {
+        clientLastSeen.set(playerId, Date.now());
+        publishJson(topicToClient(roomCode, playerId), { type: 'PONG', ts: msg.ts }, 0);
+        return;
+      }
+
+      if (msg.msgId && !rememberMsgId(msg.msgId)) return;
+      clientLastSeen.set(playerId, Date.now());
+
+      if (msg.type === 'JOIN') {
+        const playerName = String(msg.playerName || 'Gast').trim().slice(0, 18) || 'Gast';
+        const existing = roomState.players.find(p => p.id === playerId);
+        if (!existing) {
+          if (roomState.status !== 'lobby') {
+            publishJson(topicToClient(roomCode, playerId), {
+              type: 'JOIN_ERROR',
+              message: 'Die Partie läuft bereits. Beitritt ist nur in der Lobby möglich.'
+            }, 1);
+            return;
+          }
+          if (roomState.players.length >= 10) {
+            publishJson(topicToClient(roomCode, playerId), {
+              type: 'JOIN_ERROR',
+              message: 'Der Tisch ist voll (max. 10 Spieler).'
+            }, 1);
+            return;
+          }
+          roomState.players.push({
+            id: playerId,
+            name: playerName,
+            isBot: false,
+            score: 0,
+            lastDelta: 0,
+            truthsFound: 0,
+            playersFooled: 0
+          });
+          addSystemChat(`${playerName} ist dem Tisch beigetreten.`);
+        }
+        connectedClientIds.add(playerId);
+        broadcastState();
+        return;
+      }
+
+      if (msg.type === 'SYNC_REQ') {
+        if (roomState.players.some(p => p.id === playerId)) {
+          connectedClientIds.add(playerId);
+          sendStateToPlayer(playerId);
+        }
+        return;
+      }
+
+      if (msg.type === 'SUBMIT_LIE') {
+        handleSubmitLie(playerId, msg.text);
+      } else if (msg.type === 'SUBMIT_VOTE') {
+        handleSubmitVote(playerId, msg.optionId);
+      } else if (msg.type === 'CHAT') {
+        handleChatMessage(playerId, msg.text);
+      } else if (msg.type === 'LEAVE') {
+        connectedClientIds.delete(playerId);
+        clientLastSeen.delete(playerId);
+        handlePlayerLeave(playerId);
+      }
+    }
+
+    async function joinOnlineRoom() {
+      if (typeof mqtt === 'undefined') {
+        showToast('Online-Bibliothek nicht verfügbar.', 'error');
+        return;
+      }
+      myPlayerName = document.getElementById('input-player-name').value.trim() || 'Gast';
+      const targetCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+      if (targetCode.length !== 6) {
+        showToast('Bitte gib einen gültigen 6-stelligen Raum-Code ein.', 'error');
+        return;
+      }
+
+      setHomeButtonsDisabled(true);
+      setConnectionBadge('connecting');
+      cleanupNetwork();
+
+      const broker = targetCode.startsWith('H') ? MQTT_BROKERS[1] : MQTT_BROKERS[0];
+      const clientId = 'll_c_' + targetCode + '_' + Math.random().toString(36).slice(2, 8);
+      const willConfig = {
+        topic: topicToHost(targetCode),
+        payload: JSON.stringify({ type: 'LEAVE', playerId: myPlayerId, msgId: createMsgId() }),
+        qos: 1,
+        retain: false
+      };
+
+      let client = null;
+      try {
+        client = await connectMqttBroker(broker, clientId, willConfig);
+      } catch (err) {
+        setHomeButtonsDisabled(false);
+        setConnectionBadge('idle');
+        showToast(`Server (${broker.name}) nicht erreichbar.`, 'error');
+        return;
+      }
+
+      mqttClient = client;
+      activeBroker = broker;
+      lastReceivedSeq = 0;
+
+      joinTimeoutId = setTimeout(() => {
+        cleanupNetwork();
+        setHomeButtonsDisabled(false);
+        setConnectionBadge('idle');
+        showToast(`Raum „${targetCode}" antwortet nicht. Prüfe Code & Host-Fenster.`, 'error');
+      }, 10000);
+
+      const myTopic = topicToClient(targetCode, myPlayerId);
+      const eventsTopic = topicRoomEvents(targetCode);
+
+      mqttClient.on('message', (topic, payload) => {
+        const msg = decodeMqttPayload(payload);
+        if (!msg || typeof msg !== 'object') return;
+
+        if (topic === eventsTopic && msg.type === 'HOST_CLOSED') {
+          if (appMode === 'ws-client') {
+            showToast('Der Host hat den Raum geschlossen.', 'error');
+            leaveRoom(true);
+          }
+          return;
+        }
+        if (topic !== myTopic) return;
+        if (msg.type === 'PONG') return;
+
+        if (msg.type === 'JOIN_ERROR') {
+          if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+          cleanupNetwork();
+          setHomeButtonsDisabled(false);
+          setConnectionBadge('idle');
+          showToast(msg.message || 'Beitritt abgelehnt.', 'error');
+          return;
+        }
+
+        if (msg.type === 'STATE_UPDATE' && msg.state) {
+          if (joinTimeoutId) {
+            clearTimeout(joinTimeoutId);
+            joinTimeoutId = null;
+            appMode = 'ws-client';
+            roomCode = targetCode;
+            document.getElementById('nav-room-code').textContent = roomCode;
+            document.getElementById('lobby-room-code').textContent = roomCode;
+            document.getElementById('lobby-code-subtitle').textContent = 'Verbunden mit Raum-Code';
+            document.getElementById('lobby-host-note').textContent = 'Du bist live mit dem Host verbunden.';
+            document.getElementById('btn-copy-link').classList.remove('hidden');
+            setHomeButtonsDisabled(false);
+            setConnectionBadge('client');
+            startHeartbeat();
+            startLocalTimerLoop();
+            showToast(`Verbunden mit Raum ${roomCode}!`, 'success');
+          }
+          if (typeof msg.seq === 'number') {
+            if (msg.seq < lastReceivedSeq && msg.seq !== 1) return;
+            lastReceivedSeq = msg.seq;
+          }
+          roomState = msg.state;
+          renderApp();
+        }
+      });
+
+      mqttClient.on('reconnect', () => {
+        if (appMode === 'ws-client') setConnectionBadge('reconnecting');
+      });
+
+      mqttClient.on('connect', () => {
+        if (appMode === 'ws-client') {
+          setConnectionBadge('client');
+          mqttClient.subscribe([myTopic, eventsTopic], { qos: 1 }, () => {
+            publishJson(topicToHost(roomCode), {
+              type: 'SYNC_REQ',
+              playerId: myPlayerId,
+              msgId: createMsgId()
+            }, 1);
+          });
+        }
+      });
+
+      mqttClient.subscribe([myTopic, eventsTopic], { qos: 1 }, (err) => {
+        if (err) {
+          if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+          cleanupNetwork();
+          setHomeButtonsDisabled(false);
+          setConnectionBadge('idle');
+          showToast('Fehler beim Beitreten.', 'error');
+          return;
+        }
+        publishJson(topicToHost(targetCode), {
+          type: 'JOIN',
+          playerId: myPlayerId,
+          playerName: myPlayerName,
+          msgId: createMsgId()
+        }, 1);
+      });
+    }
+
+    function startSoloMode() {
+      cleanupNetwork();
+      appMode = 'solo';
+      myPlayerName = document.getElementById('input-player-name').value.trim() || 'Du';
+      roomCode = 'SOLO';
+      roomState = createInitialRoomState('SOLO', myPlayerId, myPlayerName);
+      addBotToState();
+      addBotToState();
+      addBotToState();
+
+      document.getElementById('lobby-room-code').textContent = 'SOLO-MODUS';
+      document.getElementById('lobby-code-subtitle').textContent = 'Lokaler Testmodus gegen KI-Lügner';
+      document.getElementById('lobby-host-note').textContent = 'Die KI-Bots reichen zu jedem Begriff eigene glaubwürdige Lügen ein und stimmen ab.';
+      document.getElementById('btn-copy-link').classList.add('hidden');
+      setConnectionBadge('solo');
+      startLocalTimerLoop();
+      broadcastState();
+      showToast('Solo-Modus gestartet (3 Bots hinzugefügt).', 'info');
+    }
+
+    function cleanupNetwork() {
+      stopHeartbeat();
+      if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      if (phaseTickInterval) { clearInterval(phaseTickInterval); phaseTickInterval = null; }
+      connectedClientIds.clear();
+      clientLastSeen.clear();
+      processedMsgIds.clear();
+      if (mqttClient) {
+        try {
+          mqttClient.removeAllListeners();
+          mqttClient.end(true);
+        } catch (e) {}
+        mqttClient = null;
+      }
+      activeBroker = null;
+    }
+
+    function leaveRoom(silent = false) {
+      if (!silent && mqttClient && mqttClient.connected && roomCode) {
+        if (appMode === 'ws-host') {
+          publishJson(topicRoomEvents(roomCode), { type: 'HOST_CLOSED' }, 0);
+        } else if (appMode === 'ws-client') {
+          publishJson(topicToHost(roomCode), { type: 'LEAVE', playerId: myPlayerId, msgId: createMsgId() }, 0);
+        }
+      }
+      const closingClient = mqttClient;
+      mqttClient = null;
+      if (closingClient) {
+        try {
+          closingClient.removeAllListeners();
+          setTimeout(() => { try { closingClient.end(false); } catch (e) {} }, 120);
+        } catch (e) {}
+      }
+      cleanupNetwork();
+      appMode = 'idle';
+      roomCode = '';
+      roomState = null;
+      stateSeq = 0;
+      lastReceivedSeq = 0;
+      lastChatCount = 0;
+      unreadChatCount = 0;
+      lastRenderedRoundKey = '';
+      setConnectionBadge('idle');
+      setHomeButtonsDisabled(false);
+      closeChat();
+      showView('view-home');
+    }
+
+    // =========================================================================
+    // 5. ACTION DISPATCHER
+    // =========================================================================
+    function isAuthority() {
+      return appMode === 'ws-host' || appMode === 'solo';
+    }
+
+    function sendLie(text) {
+      if (isAuthority()) {
+        handleSubmitLie(myPlayerId, text);
+      } else if (appMode === 'ws-client' && roomCode) {
+        publishJson(topicToHost(roomCode), {
+          type: 'SUBMIT_LIE',
+          playerId: myPlayerId,
+          text,
+          msgId: createMsgId()
+        }, 1);
+      }
+    }
+
+    function sendVote(optionId) {
+      if (isAuthority()) {
+        handleSubmitVote(myPlayerId, optionId);
+      } else if (appMode === 'ws-client' && roomCode) {
+        publishJson(topicToHost(roomCode), {
+          type: 'SUBMIT_VOTE',
+          playerId: myPlayerId,
+          optionId,
+          msgId: createMsgId()
+        }, 1);
+      }
+    }
+
+    function sendChat(text) {
+      if (!text.trim()) return;
+      if (isAuthority()) {
+        handleChatMessage(myPlayerId, text);
+      } else if (appMode === 'ws-client' && roomCode) {
+        publishJson(topicToHost(roomCode), {
+          type: 'CHAT',
+          playerId: myPlayerId,
+          text,
+          msgId: createMsgId()
+        }, 1);
+      }
+    }
+
+    // =========================================================================
+    // 6. HOST-AUTHORITATIVE SPIEL-ENGINE
+    // =========================================================================
+    function addSystemChat(text) {
+      if (!roomState) return;
+      roomState.chat.push({
+        id: 'sys_' + createMsgId(),
+        system: true,
+        sender: 'Spielleitung',
+        text,
+        ts: Date.now()
+      });
+      if (roomState.chat.length > 80) roomState.chat.shift();
+    }
+
+    function handleChatMessage(playerId, text) {
+      if (!isAuthority() || !roomState) return;
+      const p = roomState.players.find(pl => pl.id === playerId);
+      if (!p) return;
+      const clean = String(text || '').trim().slice(0, 160);
+      if (!clean) return;
+      roomState.chat.push({
+        id: 'c_' + createMsgId(),
+        system: false,
+        sender: p.name,
+        text: clean,
+        ts: Date.now()
+      });
+      if (roomState.chat.length > 80) roomState.chat.shift();
+      broadcastState();
+    }
+
+    function addBotToState() {
+      if (!roomState || roomState.players.length >= 10) return false;
+      const used = new Set(roomState.players.map(p => p.name));
+      const name = BOT_NAMES.find(n => !used.has(n)) || `Lügen-Bot #${roomState.players.length + 1}`;
+      roomState.players.push({
+        id: 'bot_' + Math.random().toString(36).slice(2, 8),
+        name,
+        isBot: true,
+        score: 0,
+        lastDelta: 0,
+        truthsFound: 0,
+        playersFooled: 0
+      });
+      return true;
+    }
+
+    function removeBot(botId) {
+      if (!isAuthority() || !roomState || roomState.status !== 'lobby') return;
+      roomState.players = roomState.players.filter(p => p.id !== botId);
+      broadcastState();
+    }
+
+    function handlePlayerLeave(playerId) {
+      if (!isAuthority() || !roomState) return;
+      const idx = roomState.players.findIndex(p => p.id === playerId);
+      if (idx === -1) return;
+      const leaving = roomState.players[idx];
+      addSystemChat(`${leaving.name} hat den Tisch verlassen.`);
+      roomState.players.splice(idx, 1);
+
+      if (roomState.status === 'playing' && roomState.game) {
+        if (roomState.players.length < 2) {
+          roomState.status = 'lobby';
+          roomState.game = null;
+          addSystemChat('Zu wenige Spieler – zurück in der Lobby.');
+        } else if (roomState.game.phase === 'write') {
+          checkAllLiesSubmitted();
+        } else if (roomState.game.phase === 'vote') {
+          checkAllVotesSubmitted();
+        }
+      }
+      broadcastState();
+    }
+
+    function pickNextPrompt() {
+      const pool = getFilteredPromptPool(roomState);
+      if (pool.length === 0) return null;
+      let unused = pool.filter(p => !roomState.usedPromptTerms.includes(p.term));
+      if (unused.length === 0) {
+        roomState.usedPromptTerms = [];
+        unused = pool;
+        addSystemChat('Alle Begriffe wurden gespielt – der Pool wurde neu gemischt!');
+      }
+      const chosen = unused[Math.floor(Math.random() * unused.length)];
+      roomState.usedPromptTerms.push(chosen.term);
+      return chosen;
+    }
+
+    function startNewMatch() {
+      if (!isAuthority() || !roomState) return;
+      if (roomState.players.length < 2) {
+        showToast('Mindestens 2 Spieler nötig! Füge Freunde oder Bots hinzu.', 'error');
+        return;
+      }
+      const pool = getFilteredPromptPool(roomState);
+      if (pool.length === 0) {
+        showToast('Bitte wähle mindestens eine Kategorie aus!', 'error');
+        return;
+      }
+      roomState.roundNumber = 0;
+      roomState.players.forEach(p => {
+        p.score = 0;
+        p.lastDelta = 0;
+        p.truthsFound = 0;
+        p.playersFooled = 0;
+      });
+      startNextRound();
+    }
+
+    function startNextRound() {
+      if (!isAuthority() || !roomState) return;
+      if (roomState.roundNumber >= roomState.settings.totalRounds) {
+        roomState.game.phase = 'finished';
+        roomState.game.deadlineTs = 0;
+        addSystemChat('Die Partie ist vorbei – Zeit für die Siegerehrung!');
+        broadcastState();
+        return;
+      }
+
+      const prompt = pickNextPrompt();
+      if (!prompt) return;
+
+      roomState.status = 'playing';
+      roomState.roundNumber += 1;
+      roomState.players.forEach(p => { p.lastDelta = 0; });
+
+      const secs = Number(roomState.settings.writeSeconds) || 0;
+      roomState.game = {
+        phase: 'write', // write | vote | reveal | finished
+        prompt,
+        deadlineTs: secs > 0 ? Date.now() + secs * 1000 : 0,
+        lies: {},
+        options: [],
+        votes: {},
+        roundDeltas: {}
+      };
+
+      addSystemChat(`Runde ${roomState.roundNumber}/${roomState.settings.totalRounds}: „${prompt.term}" (${prompt.cat})`);
+      broadcastState();
+    }
+
+    function handleSubmitLie(playerId, rawText) {
+      if (!isAuthority() || !roomState || !roomState.game) return;
+      const g = roomState.game;
+      if (g.phase !== 'write') return;
+      if (!roomState.players.some(p => p.id === playerId)) return;
+      if (g.lies[playerId]) return;
+
+      const clean = String(rawText || '').trim().replace(/\s+/g, ' ').slice(0, 180);
+      if (!clean) return;
+
+      g.lies[playerId] = clean;
+      if (!checkAllLiesSubmitted()) {
+        broadcastState();
+      }
+    }
+
+    function checkAllLiesSubmitted() {
+      const g = roomState.game;
+      if (!g || g.phase !== 'write') return false;
+      const waiting = roomState.players.filter(p => !g.lies[p.id]);
+      if (waiting.length === 0) {
+        enterVotePhase();
+        return true;
+      }
+      return false;
+    }
+
+    function enterVotePhase() {
+      if (!isAuthority() || !roomState || !roomState.game) return;
+      const g = roomState.game;
+      if (g.phase !== 'write') return;
+
+      const opts = [];
+      opts.push({
+        id: 'opt_truth',
+        text: g.prompt.truth,
+        isTruth: true,
+        authorId: null,
+        authorName: 'Echte Wahrheit'
+      });
+
+      roomState.players.forEach(p => {
+        const lieText = g.lies[p.id];
+        if (lieText) {
+          opts.push({
+            id: 'opt_' + p.id,
+            text: lieText,
+            isTruth: false,
+            authorId: p.id,
+            authorName: p.name
+          });
+        }
+      });
+
+      g.options = shuffleArray(opts);
+      g.votes = {};
+      g.phase = 'vote';
+      g.deadlineTs = 0;
+
+      addSystemChat('Alle Lügen sind da! Findet jetzt die echte Wahrheit.');
+      broadcastState();
+    }
+
+    function handleSubmitVote(playerId, optionId) {
+      if (!isAuthority() || !roomState || !roomState.game) return;
+      const g = roomState.game;
+      if (g.phase !== 'vote') return;
+      if (!roomState.players.some(p => p.id === playerId)) return;
+      if (g.votes[playerId]) return;
+
+      const targetOpt = g.options.find(o => o.id === optionId);
+      if (!targetOpt) return;
+      if (targetOpt.authorId === playerId) return; // Eigene Lüge darf nicht gewählt werden
+
+      g.votes[playerId] = optionId;
+      if (!checkAllVotesSubmitted()) {
+        broadcastState();
+      }
+    }
+
+    function checkAllVotesSubmitted() {
+      const g = roomState.game;
+      if (!g || g.phase !== 'vote') return false;
+      const waiting = roomState.players.filter(p => !g.votes[p.id]);
+      if (waiting.length === 0) {
+        enterRevealPhase();
+        return true;
+      }
+      return false;
+    }
+
+    function enterRevealPhase() {
+      if (!isAuthority() || !roomState || !roomState.game) return;
+      const g = roomState.game;
+      if (g.phase !== 'vote') return;
+
+      const deltas = {};
+      roomState.players.forEach(p => { deltas[p.id] = 0; });
+
+      Object.entries(g.votes).forEach(([voterId, optId]) => {
+        const opt = g.options.find(o => o.id === optId);
+        if (!opt) return;
+        const voter = roomState.players.find(p => p.id === voterId);
+        if (opt.isTruth) {
+          if (voter) {
+            deltas[voter.id] = (deltas[voter.id] || 0) + 2;
+            voter.truthsFound += 1;
+          }
+        } else if (opt.authorId && opt.authorId !== voterId) {
+          const author = roomState.players.find(p => p.id === opt.authorId);
+          if (author) {
+            deltas[author.id] = (deltas[author.id] || 0) + 3;
+            author.playersFooled += 1;
+          }
+        }
+      });
+
+      roomState.players.forEach(p => {
+        const d = deltas[p.id] || 0;
+        p.lastDelta = d;
+        p.score += d;
+      });
+
+      g.roundDeltas = deltas;
+      g.phase = 'reveal';
+      addSystemChat(`Auflösung: ${g.prompt.truth}`);
+      broadcastState();
+    }
+
+    // =========================================================================
+    // 7. KI-BOTS (PLAUSIBLE LÜGEN & ABSTIMMUNG)
+    // =========================================================================
+    const GENERIC_BOT_LIES = [
+      'Ein veralteter Fachbegriff aus dem 18. Jahrhundert, der heute fast nur noch in historischen Archiven vorkommt.',
+      'Eine regionale Sonderregelung, die ursprünglich eingeführt wurde, um Streitigkeiten unter Kaufleuten zu schlichten.',
+      'Ein kurioses Experiment aus dem vorigen Jahrhundert, das erst Jahrzehnte später wiederentdeckt wurde.',
+      'Eine seltene handwerkliche Tradition, die nur noch in wenigen Werkstätten Europas gepflegt wird.'
+    ];
+
+    function scheduleBotActions() {
+      if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      if (!isAuthority() || !roomState || roomState.status !== 'playing' || !roomState.game) return;
+
+      const g = roomState.game;
+      if (g.phase === 'write') {
+        const bot = roomState.players.find(p => p.isBot && !g.lies[p.id]);
+        if (!bot) return;
+        botTimer = setTimeout(() => {
+          const usedLies = new Set(Object.values(g.lies));
+          const candidates = (g.prompt.botLies || []).filter(t => !usedLies.has(t));
+          let chosenLie = '';
+          if (candidates.length > 0) {
+            chosenLie = candidates[Math.floor(Math.random() * candidates.length)];
+          } else {
+            const fallback = GENERIC_BOT_LIES.filter(t => !usedLies.has(t));
+            chosenLie = fallback.length > 0
+              ? fallback[Math.floor(Math.random() * fallback.length)]
+              : `Ein wenig bekannter Sonderbegriff rund um „${g.prompt.term}".`;
+          }
+          handleSubmitLie(bot.id, chosenLie);
+        }, 900 + Math.random() * 1100);
+      } else if (g.phase === 'vote') {
+        const bot = roomState.players.find(p => p.isBot && !g.votes[p.id]);
+        if (!bot) return;
+        botTimer = setTimeout(() => {
+          const validOpts = g.options.filter(o => o.authorId !== bot.id);
+          if (validOpts.length === 0) return;
+          // 42 % Chance die Wahrheit zu tippen, sonst eine zufällige andere Lüge
+          const truthOpt = validOpts.find(o => o.isTruth);
+          const otherOpts = validOpts.filter(o => !o.isTruth);
+          let pick = validOpts[Math.floor(Math.random() * validOpts.length)];
+          if (truthOpt && otherOpts.length > 0) {
+            pick = Math.random() < 0.42
+              ? truthOpt
+              : otherOpts[Math.floor(Math.random() * otherOpts.length)];
+          }
+          handleSubmitVote(bot.id, pick.id);
+        }, 700 + Math.random() * 900);
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERING (LOBBY, SPIELTISCH, CHAT)
+    // =========================================================================
+    function renderApp() {
+      if (!roomState) {
+        showView('view-home');
+        return;
+      }
+      renderChat();
+      if (roomState.status === 'lobby') {
+        showView('view-lobby');
+        renderLobby();
+      } else {
+        showView('view-game');
+        renderGame();
+      }
+    }
+
+    function renderLobby() {
+      const host = isAuthority();
+      document.getElementById('lobby-player-count').textContent = `${roomState.players.length}/10`;
+      document.getElementById('btn-add-bot').classList.toggle('hidden', !host || roomState.players.length >= 10);
+      document.getElementById('btn-start-game').classList.toggle('hidden', !host);
+      document.getElementById('btn-start-game').disabled = roomState.players.length < 2;
+      document.getElementById('lobby-guest-waiting').classList.toggle('hidden', host);
+      document.getElementById('custom-prompt-box').classList.toggle('hidden', !host);
+      document.getElementById('btn-toggle-all-cats').classList.toggle('hidden', !host);
+
+      const roundsSel = document.getElementById('setting-rounds');
+      const timerSel = document.getElementById('setting-timer');
+      roundsSel.value = String(roomState.settings.totalRounds);
+      timerSel.value = String(roomState.settings.writeSeconds);
+      roundsSel.disabled = !host;
+      timerSel.disabled = !host;
+
+      const poolCount = getFilteredPromptPool(roomState).length;
+      document.getElementById('lobby-pool-count').textContent = `${poolCount} Begriffe`;
+      document.getElementById('custom-p-count').textContent = `${roomState.customPrompts.length} eigene`;
+
+      const listEl = document.getElementById('lobby-players-list');
+      listEl.innerHTML = roomState.players.map(p => {
+        const isMe = p.id === myPlayerId;
+        const isHostPlayer = p.id === roomState.hostId;
+        const badgeText = p.isBot ? 'BOT' : (isHostPlayer ? 'HOST' : 'GAST');
+        const badgeCls = p.isBot ? 'bg-fuchsia-500/20 text-fuchsia-300' : 'bg-amber-500/20 text-amber-300';
+        return `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#090512] border ${isMe ? 'border-amber-500/45' : 'border-slate-800'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="px-2 h-7 rounded-lg ${badgeCls} flex items-center justify-center font-mono-code font-bold text-[10px] shrink-0">
+                ${badgeText}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-white truncate">
+                  ${escapeHtml(p.name)} ${isMe ? '<span class="text-xs text-amber-400">(Du)</span>' : ''}
+                </div>
+              </div>
+            </div>
+            ${host && p.isBot ? `<button data-remove-bot="${p.id}" class="btn-rm-bot px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold">X</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.btn-rm-bot').forEach(btn => {
+        btn.addEventListener('click', () => removeBot(btn.dataset.removeBot));
+      });
+
+      const catWrap = document.getElementById('lobby-categories');
+      catWrap.innerHTML = CATEGORIES.map(cat => {
+        const active = roomState.settings.categories.includes(cat);
+        const count = DEFAULT_PROMPTS.filter(p => p.cat === cat).length;
+        return `
+          <button data-cat="${escapeHtml(cat)}" ${host ? '' : 'disabled'}
+            class="cat-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              active
+                ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
+                : 'bg-slate-950/70 border-slate-800 text-slate-500 hover:border-slate-700'
+            } ${host ? 'cursor-pointer' : 'cursor-default'}">
+            ${active ? '✓ ' : ''}${escapeHtml(cat)} <span class="opacity-70">(${count})</span>
+          </button>
+        `;
+      }).join('');
+
+      if (host) {
+        catWrap.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.cat;
+            const list = roomState.settings.categories;
+            if (list.includes(cat)) {
+              roomState.settings.categories = list.filter(c => c !== cat);
+            } else {
+              roomState.settings.categories = [...list, cat];
+            }
+            broadcastState();
+          });
+        });
+      }
+    }
+
+    function getDisplayGameState() {
+      // Für Host/Solo lokal dieselbe sichere Darstellung erzeugen wie für Clients
+      if (isAuthority()) {
+        return sanitizeStateForPlayer(roomState, myPlayerId).game;
+      }
+      return roomState.game;
+    }
+
+    function renderGame() {
+      const g = getDisplayGameState();
+      if (!g) return;
+      const host = isAuthority();
+      const me = roomState.players.find(p => p.id === myPlayerId);
+
+      const phaseLabels = {
+        write: 'Phase 1 · Lüge erfinden',
+        vote: 'Phase 2 · Wahrheit suchen',
+        reveal: 'Phase 3 · Auflösung',
+        finished: 'Siegerehrung'
+      };
+
+      document.getElementById('game-round-badge').textContent = `Runde ${roomState.roundNumber} / ${roomState.settings.totalRounds}`;
+      document.getElementById('game-phase-badge').textContent = phaseLabels[g.phase] || g.phase;
+      document.getElementById('game-cat-badge').textContent = g.prompt?.cat || 'Lügen-Lexikon';
+      document.getElementById('game-my-score').textContent = String(me ? me.score : 0);
+
+      const timerPill = document.getElementById('game-timer-pill');
+      if (g.phase === 'write' && g.deadlineTs > 0) {
+        timerPill.classList.remove('hidden');
+        timerPill.classList.add('flex');
+        const rem = Math.max(0, Math.ceil((g.deadlineTs - Date.now()) / 1000));
+        document.getElementById('game-timer-val').textContent = `${rem}s`;
+      } else {
+        timerPill.classList.add('hidden');
+        timerPill.classList.remove('flex');
+      }
+
+      // Prompt Header
+      const promptHeader = document.getElementById('stage-prompt-header');
+      promptHeader.classList.toggle('hidden', g.phase === 'finished');
+      if (g.prompt) {
+        document.getElementById('game-prompt-term').textContent = g.prompt.term;
+        document.getElementById('game-prompt-sub').textContent = g.prompt.sub || '';
+      }
+
+      // Panels umschalten
+      ['phase-write-panel', 'phase-vote-panel', 'phase-reveal-panel', 'phase-finished-panel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      const roundKey = `${roomState.roundNumber}_${g.phase}`;
+      if (roundKey !== lastRenderedRoundKey) {
+        if (g.phase === 'write') {
+          const inp = document.getElementById('input-lie');
+          inp.value = '';
+          document.getElementById('lie-char-count').textContent = '0 / 180 Zeichen';
+        }
+        lastRenderedRoundKey = roundKey;
+      }
+
+      // PHASE 1: WRITE
+      if (g.phase === 'write') {
+        document.getElementById('phase-write-panel').classList.remove('hidden');
+        const alreadySubmitted = Boolean(g.myLie);
+        document.getElementById('write-form-wrap').classList.toggle('hidden', alreadySubmitted);
+        document.getElementById('write-submitted-box').classList.toggle('hidden', !alreadySubmitted);
+        if (alreadySubmitted) {
+          document.getElementById('my-submitted-lie-preview').textContent = `„${g.myLie}"`;
+        }
+        document.getElementById('write-host-skip-wrap').classList.toggle('hidden', !host);
+      }
+
+      // PHASE 2: VOTE
+      if (g.phase === 'vote') {
+        document.getElementById('phase-vote-panel').classList.remove('hidden');
+        const hasVoted = Boolean(g.myVote);
+        document.getElementById('vote-instruction').textContent = hasVoted
+          ? 'Deine Stimme ist eingeloggt! Warte auf die anderen Spieler...'
+          : 'Welche Erklärung ist die echte Wahrheit? Tippe auf deinen Favoriten!';
+
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const grid = document.getElementById('vote-options-grid');
+        grid.innerHTML = (g.options || []).map((opt, idx) => {
+          const isMine = Boolean(opt.isMine);
+          const isPicked = g.myVote === opt.id;
+          const disabled = hasVoted || isMine;
+          let cls = 'bg-[#0b0616]/90 border-slate-700/80 hover:border-amber-400/70';
+          if (isPicked) cls = 'bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/15';
+          else if (isMine) cls = 'bg-fuchsia-950/35 border-fuchsia-500/35 opacity-75 cursor-not-allowed';
+          else if (hasVoted) cls = 'bg-[#0b0616]/60 border-slate-800 opacity-65';
+
+          return `
+            <button data-opt-id="${opt.id}" ${disabled ? 'disabled' : ''}
+              class="vote-opt-btn option-card text-left p-4 sm:p-5 rounded-2xl border flex flex-col justify-between gap-3 ${cls}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 text-amber-300 font-mono-code font-bold text-xs flex items-center justify-center">
+                  ${letters[idx] || idx + 1}
+                </span>
+                ${isMine ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 font-bold">Deine eigene Lüge</span>' : ''}
+                ${isPicked ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">GEWÄHLT</span>' : ''}
+              </div>
+              <p class="text-sm sm:text-base font-medium text-slate-100 leading-relaxed">
+                ${escapeHtml(opt.text)}
+              </p>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.vote-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!btn.disabled) sendVote(btn.dataset.optId);
+          });
+        });
+
+        document.getElementById('vote-host-skip-wrap').classList.toggle('hidden', !host);
+      }
+
+      // PHASE 3: REVEAL
+      if (g.phase === 'reveal') {
+        document.getElementById('phase-reveal-panel').classList.remove('hidden');
+        document.getElementById('reveal-round-num').textContent = String(roomState.roundNumber);
+
+        const votesMap = g.votes || {};
+        const sortedOpts = [...(g.options || [])].sort((a, b) => (a.isTruth === b.isTruth ? 0 : (a.isTruth ? -1 : 1)));
+
+        const listEl = document.getElementById('reveal-options-list');
+        listEl.innerHTML = sortedOpts.map(opt => {
+          const voterNames = Object.entries(votesMap)
+            .filter(([, oid]) => oid === opt.id)
+            .map(([vid]) => roomState.players.find(p => p.id === vid)?.name || 'Spieler');
+
+          const isTruth = Boolean(opt.isTruth);
+          const cardCls = isTruth
+            ? 'bg-emerald-950/65 border-emerald-400/75 shadow-lg shadow-emerald-500/15'
+            : 'bg-[#0b0616]/85 border-slate-700/80';
+
+          const pointsNote = isTruth
+            ? (voterNames.length > 0 ? `+2 Pkt. pro Finder` : 'Niemand hats gewusst!')
+            : (voterNames.length > 0 ? `+${voterNames.length * 3} Pkt. für ${escapeHtml(opt.authorName)}!` : 'Niemand reingefallen');
+
+          return `
+            <div class="animate-in rounded-2xl border p-4 sm:p-5 space-y-3 ${cardCls}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                  isTruth ? 'bg-emerald-400 text-slate-950' : 'bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/30'
+                }">
+                  ${isTruth ? 'ECHTE WAHRHEIT' : `LÜGE von ${escapeHtml(opt.authorName)}`}
+                </span>
+                <span class="text-xs font-bold ${isTruth ? 'text-emerald-300' : (voterNames.length > 0 ? 'text-amber-300' : 'text-slate-500')}">
+                  ${pointsNote}
+                </span>
+              </div>
+              <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">${escapeHtml(opt.text)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-[11px] text-slate-400 mr-1">Stimmen:</span>
+                ${voterNames.length > 0
+                  ? voterNames.map(n => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-100 font-semibold">${escapeHtml(n)}</span>`).join('')
+                  : '<span class="text-[11px] text-slate-500 italic">Keine Stimmen</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const ranked = [...roomState.players].sort((a, b) => b.score - a.score);
+        document.getElementById('reveal-scoreboard').innerHTML = ranked.map((p, idx) => {
+          const d = g.roundDeltas?.[p.id] || 0;
+          return `
+            <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-black/35 border ${idx === 0 ? 'border-amber-400/45' : 'border-slate-800'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono-code text-xs font-bold ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>
+                <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}${p.id === myPlayerId ? ' (Du)' : ''}</span>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                ${d > 0 ? `<span class="text-xs font-mono-code font-bold text-emerald-300">+${d}</span>` : ''}
+                <span class="font-mono-code text-sm font-black text-amber-200">${p.score} Pkt.</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('reveal-host-controls').classList.toggle('hidden', !host);
+        document.getElementById('reveal-guest-wait').classList.toggle('hidden', host);
+        const isLastRound = roomState.roundNumber >= roomState.settings.totalRounds;
+        document.getElementById('btn-next-round').textContent = isLastRound ? 'Endergebnis anzeigen' : 'Nächste Runde starten';
+      }
+
+      // PHASE 4: FINISHED
+      if (g.phase === 'finished') {
+        document.getElementById('phase-finished-panel').classList.remove('hidden');
+        const ranked = [...roomState.players].sort((a, b) => b.score - a.score);
+        const topScore = ranked[0]?.score ?? 0;
+        const winners = ranked.filter(p => p.score === topScore);
+        document.getElementById('final-winner-headline').textContent = winners.length === 1
+          ? `${winners[0].name} gewinnt!`
+          : `Unentschieden: ${winners.map(w => w.name).join(' & ')}!`;
+
+        const bestLiar = [...roomState.players].sort((a, b) => b.playersFooled - a.playersFooled)[0];
+        const bestDetective = [...roomState.players].sort((a, b) => b.truthsFound - a.truthsFound)[0];
+
+        document.getElementById('final-awards-strip').innerHTML = `
+          <div class="rounded-2xl p-4 bg-fuchsia-950/45 border border-fuchsia-400/40">
+            <div class="text-[11px] uppercase tracking-wider text-fuchsia-300 font-bold">Meister-Lügner</div>
+            <div class="text-lg font-extrabold text-white mt-0.5">${escapeHtml(bestLiar?.name || '-')}</div>
+            <div class="text-xs text-slate-300">${bestLiar?.playersFooled || 0} Mitspieler erfolgreich getäuscht</div>
+          </div>
+          <div class="rounded-2xl p-4 bg-emerald-950/45 border border-emerald-400/40">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Wahrheits-Detektiv</div>
+            <div class="text-lg font-extrabold text-white mt-0.5">${escapeHtml(bestDetective?.name || '-')}</div>
+            <div class="text-xs text-slate-300">${bestDetective?.truthsFound || 0} echte Wahrheiten erkannt</div>
+          </div>
+        `;
+
+        document.getElementById('final-leaderboard').innerHTML = ranked.map((p, idx) => `
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl border ${
+            idx === 0 ? 'bg-amber-500/20 border-amber-400/70' : 'bg-[#090512]/80 border-slate-800'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-code font-black text-base ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${escapeHtml(p.name)}${p.id === myPlayerId ? ' (Du)' : ''}</div>
+                <div class="text-[11px] text-slate-400">${p.playersFooled} getäuscht · ${p.truthsFound} Wahrheiten</div>
+              </div>
+            </div>
+            <div class="font-mono-code text-lg font-black text-amber-200 shrink-0">${p.score} Pkt.</div>
+          </div>
+        `).join('');
+
+        document.getElementById('final-host-controls').classList.toggle('hidden', !host);
+        document.getElementById('final-guest-wait').classList.toggle('hidden', host);
+      }
+
+      // Players Status Strip
+      const strip = document.getElementById('game-players-strip');
+      strip.innerHTML = roomState.players.map(p => {
+        let statusBadge = '';
+        if (g.phase === 'write') {
+          const done = (g.submittedIds || []).includes(p.id);
+          statusBadge = done
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">✓ Bereit</span>'
+            : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold animate-pulse">Tippt...</span>';
+        } else if (g.phase === 'vote') {
+          const done = (g.votedIds || []).includes(p.id);
+          statusBadge = done
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">✓ Gewählt</span>'
+            : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-semibold animate-pulse">Überlegt...</span>';
+        } else {
+          statusBadge = `<span class="text-[10px] font-mono-code font-bold text-amber-200">${p.score} Pkt.</span>`;
+        }
+
+        return `
+          <div class="rounded-xl px-3 py-2 bg-[#090512]/80 border ${p.id === myPlayerId ? 'border-amber-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] text-slate-400 font-mono-code">${p.score} Pkt.</div>
+            </div>
+            <div class="shrink-0">${statusBadge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChat() {
+      const msgs = roomState?.chat || [];
+      if (msgs.length > lastChatCount) {
+        if (!isChatOpen && lastChatCount > 0) {
+          unreadChatCount += (msgs.length - lastChatCount);
+        }
+        lastChatCount = msgs.length;
+      }
+      const badge = document.getElementById('chat-unread-badge');
+      badge.textContent = String(unreadChatCount);
+      badge.classList.toggle('hidden', unreadChatCount === 0);
+
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = msgs.map(m => {
+        if (m.system) {
+          return `<div class="text-center text-[11px] text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">${escapeHtml(m.text)}</div>`;
+        }
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+            <div class="text-[11px] font-bold text-fuchsia-300 mb-0.5">${escapeHtml(m.sender)}</div>
+            <div class="text-xs sm:text-sm text-slate-100 break-words">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openChat() {
+      isChatOpen = true;
+      unreadChatCount = 0;
+      document.getElementById('chat-drawer').classList.remove('translate-x-full');
+      renderChat();
+    }
+
+    function closeChat() {
+      isChatOpen = false;
+      document.getElementById('chat-drawer').classList.add('translate-x-full');
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.getElementById('btn-create-room').addEventListener('click', createOnlineRoom);
+    document.getElementById('btn-join-room').addEventListener('click', joinOnlineRoom);
+    document.getElementById('btn-solo-mode').addEventListener('click', startSoloMode);
+    document.getElementById('btn-leave-room').addEventListener('click', () => leaveRoom(false));
+
+    document.getElementById('input-room-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinOnlineRoom();
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      if (roomCode && roomCode !== 'SOLO') copyTextToClipboard(roomCode, 'Raum-Code');
+    });
+
+    document.getElementById('nav-code-pill').addEventListener('click', () => {
+      if (roomCode && roomCode !== 'SOLO') copyTextToClipboard(roomCode, 'Raum-Code');
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', () => {
+      if (!roomCode || roomCode === 'SOLO') return;
+      const base = window.location.href.split('?')[0];
+      const url = `${base}?code=${roomCode}`;
+      copyTextToClipboard(url, 'Einladungslink');
+    });
+
+    // Lobby Controls
+    document.getElementById('btn-add-bot').addEventListener('click', () => {
+      if (!isAuthority() || !roomState) return;
+      if (addBotToState()) broadcastState();
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', startNewMatch);
+
+    document.getElementById('setting-rounds').addEventListener('change', (e) => {
+      if (!isAuthority() || !roomState) return;
+      roomState.settings.totalRounds = Number(e.target.value) || 8;
+      broadcastState();
+    });
+
+    document.getElementById('setting-timer').addEventListener('change', (e) => {
+      if (!isAuthority() || !roomState) return;
+      roomState.settings.writeSeconds = Number(e.target.value) || 0;
+      broadcastState();
+    });
+
+    document.getElementById('btn-toggle-all-cats').addEventListener('click', () => {
+      if (!isAuthority() || !roomState) return;
+      roomState.settings.categories = roomState.settings.categories.length === CATEGORIES.length ? [] : [...CATEGORIES];
+      broadcastState();
+    });
+
+    document.getElementById('btn-add-custom-p').addEventListener('click', () => {
+      if (!isAuthority() || !roomState) return;
+      const term = document.getElementById('cp-term').value.trim();
+      const truth = document.getElementById('cp-truth').value.trim();
+      if (!term || !truth) {
+        showToast('Bitte gib sowohl den Begriff als auch die echte Erklärung ein.', 'error');
+        return;
+      }
+      roomState.customPrompts.push({
+        cat: 'Eigener Begriff',
+        term,
+        sub: 'Was verbirgt sich wirklich dahinter?',
+        truth,
+        botLies: []
+      });
+      document.getElementById('cp-term').value = '';
+      document.getElementById('cp-truth').value = '';
+      broadcastState();
+      showToast('Eigener Begriff hinzugefügt!', 'success');
+    });
+
+    // Game Controls
+    const lieInput = document.getElementById('input-lie');
+    lieInput.addEventListener('input', () => {
+      document.getElementById('lie-char-count').textContent = `${lieInput.value.length} / 180 Zeichen`;
+    });
+
+    document.getElementById('btn-submit-lie').addEventListener('click', () => {
+      const val = lieInput.value.trim();
+      if (val.length < 3) {
+        showToast('Bitte schreibe eine etwas ausführlichere Erklärung!', 'error');
+        return;
+      }
+      sendLie(val);
+    });
+
+    document.getElementById('btn-host-force-vote').addEventListener('click', enterVotePhase);
+    document.getElementById('btn-host-force-reveal').addEventListener('click', enterRevealPhase);
+    document.getElementById('btn-next-round').addEventListener('click', startNextRound);
+    document.getElementById('btn-play-again').addEventListener('click', startNewMatch);
+
+    function returnToLobby() {
+      if (!isAuthority() || !roomState) return;
+      roomState.status = 'lobby';
+      roomState.game = null;
+      broadcastState();
+    }
+    document.getElementById('btn-back-lobby-mid').addEventListener('click', returnToLobby);
+    document.getElementById('btn-back-lobby-end').addEventListener('click', returnToLobby);
+
+    // Chat
+    document.getElementById('btn-toggle-chat').addEventListener('click', () => {
+      if (isChatOpen) closeChat(); else openChat();
+    });
+    document.getElementById('btn-close-chat').addEventListener('click', closeChat);
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      if (input.value.trim()) {
+        sendChat(input.value.trim());
+        input.value = '';
+      }
+    });
+
+    // Rules Modal
+    const rulesModal = document.getElementById('rules-modal');
+    document.getElementById('btn-open-rules').addEventListener('click', () => rulesModal.classList.remove('hidden'));
+    document.getElementById('btn-close-rules').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    document.getElementById('btn-close-rules-ok').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) rulesModal.classList.add('hidden');
+    });
+
+    // Startup Check & URL ?code= Prefill
+    window.addEventListener('load', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const codeParam = params.get('code');
+        if (codeParam && codeParam.length === 6) {
+          document.getElementById('input-room-code').value = codeParam.toUpperCase();
+        }
+      } catch (e) {}
+
+      setTimeout(() => {
+        if (typeof mqtt === 'undefined') {
+          document.getElementById('network-missing-banner').classList.remove('hidden');
+        }
+      }, 1800);
+    });
+  </script>
+</body>
+</html>
