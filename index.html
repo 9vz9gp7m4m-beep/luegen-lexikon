@@ -647,7 +647,7 @@
       { cat: 'Erfindungen & Technik', term: 'QWERTZ-Tastatur', sub: 'Warum sind die Buchstaben auf der Tastatur so komisch durcheinander angeordnet?', truth: 'damit sich bei alten Schreibmaschinen die Metallhebel beim schnellen Tippen nicht ständig verhaken', botLies: ['weil ein Erfinder die Tasten nach dem damaligen Morsecode sortiert hat', 'damit man das Wort Schreibmaschine komplett in der obersten Reihe tippen konnte', 'weil die häufigsten Buchstaben absichtlich ganz außen liegen sollten'] },
       { cat: 'Erfindungen & Technik', term: 'Erste Webcam (1991)', sub: 'Wofür wurde die allererste Webcam der Welt in Cambridge eigentlich aufgebaut?', truth: 'Informatiker wollten vom Schreibtisch aus checken ob noch genug Kaffee in der Kanne im Flur war', botLies: ['um rund um die Uhr ein seltenes Vogelnest auf dem Unidach zu filmen', 'damit Studenten sehen konnten wie lang die Schlange in der Mensa ist', 'um live das Wetter über dem Campus ins frühe Internet zu streamen'] },
       { cat: 'Erfindungen & Technik', term: 'Bluetooth (Name & Logo)', sub: 'Woher hat die Funktechnik Bluetooth ihren seltsamen Namen und ihr Logo?', truth: 'von dem dänischen Wikingerkönig Harald Blauzahn dessen Runen-Initialen das Logo bilden', botLies: ['weil die allerersten Funkchips bei der Entwicklung blau geleuchtet haben', 'nach einer kleinen Stadt in Schweden wo die Erfinder im Urlaub waren', 'weil der Erfinder angeblich beim Brainstorming Blaubeeren gegessen hat'] },
-      { cat: 'Erfindungen & Technik', term: 'Wort „Spam“', sub: 'Woher kommt das Wort Spam für nervige Werbemails eigentlich?', truth: 'von einem alten Monty-Python-Sketch in dem Wikinger ständig laut über Dosenfleisch namens Spam singen', botLies: 'eine alte Abkürzung aus den 80ern für automatische Massenpost', botLies: ['eine alte Abkürzung aus den 80ern für automatische Massenpost', 'nach einer Werbefirma aus Texas die 1994 das ganze Internet zugemüllt hat', 'ein Tippfehler aus dem Wort Spasm weil die Server damals abstürzten'] },
+      { cat: 'Erfindungen & Technik', term: 'Wort „Spam“', sub: 'Woher kommt das Wort Spam für nervige Werbemails eigentlich?', truth: 'von einem alten Monty-Python-Sketch in dem Wikinger ständig laut über Dosenfleisch namens Spam singen', botLies: ['eine alte Abkürzung aus den 80ern für automatische Massenpost', 'nach einer Werbefirma aus Texas die 1994 das ganze Internet zugemüllt hat', 'ein Tippfehler aus dem Wort Spasm weil die Server damals abstürzten'] },
       { cat: 'Erfindungen & Technik', term: 'Erste Gummibärchen (1922)', sub: 'Warum waren die allerersten Gummibären von Haribo noch viel dünner und größer als heute?', truth: 'sie waren nach den echten Tanzbären geformt die damals noch auf Jahrmärkten aufgetreten sind', botLies: ['weil die damaligen Gussformen eigentlich für kleine Schoko-Weihnachtsmänner waren', 'damit Kinder sie besser als kleine Figuren auf den Tisch stellen konnten', 'weil man damals noch weniger Zucker hatte und sie dünner machen musste'] },
       { cat: 'Erfindungen & Technik', term: 'Nintendo (1889)', sub: 'Womit hat die Spielefirma Nintendo im Jahr 1889 eigentlich angefangen?', truth: 'sie stellten handgemachte japanische Spielkarten namens Hanafuda her', botLies: ['sie verkauften winzige mechanische Taschenuhren für Bahnfahrer', 'sie bauten hölzerne Spielzeugschiffe für Kinder in Tokio', 'sie betrieben eine kleine Druckerei für Tageszeitungen und Comics'] },
       { cat: 'Erfindungen & Technik', term: 'Nokia (Anfänge)', sub: 'Was hat die Handy-Marke Nokia früher lange vor Handys produziert?', truth: 'erst Papier in einer Mühle und später jahrelang vor allem Gummistiefel und Autoreifen', botLies: ['schwere Nähmaschinen und Fahrräder für ganz Skandinavien', 'Fischkonserven und kleine Holzboote für finnische Seen', 'alte Radios und große Glühbirnen für Straßenlaternen'] },
@@ -1819,31 +1819,6 @@
       return text;
     }
 
-    function disguiseTextForRound(rawText, humanLies) {
-      let text = String(rawText || '').trim();
-      if (!text) return text;
-
-      let periodRatio = 0.2;
-      let lowerStartRatio = 0.45;
-      if (humanLies.length > 0) {
-        const withPeriod = humanLies.filter(t => /[.!?]$/.test(t.trim())).length;
-        const lowerStart = humanLies.filter(t => /^[a-zäöü]/.test(t.trim())).length;
-        periodRatio = withPeriod / humanLies.length;
-        lowerStartRatio = lowerStart / humanLies.length;
-      }
-
-      text = text.replace(/\.+$/, '');
-      if (Math.random() < periodRatio) text += '.';
-
-      text = Math.random() < lowerStartRatio
-        ? text.charAt(0).toLowerCase() + text.slice(1)
-        : text.charAt(0).toUpperCase() + text.slice(1);
-
-      if (Math.random() < 0.45) text = injectNaturalTypo(text);
-      if (text.includes(', ') && Math.random() < 0.5) text = text.replace(', ', ' ');
-
-      return text;
-    }
 
     function enterVotePhase() {
       if (!isAuthority() || !roomState || !roomState.game) return;
